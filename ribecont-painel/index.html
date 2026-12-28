@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel fiscal Ribecont</title>
-<meta name="claude:search" content="Painel fiscal no estilo Sphera para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, classifica cada cliente por regime tributário e setor, sugere correções e gera um TXT e um XML padrão para importar no sistema contábil. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
+<meta name="claude:search" content="Painel fiscal no estilo Sphera, com uma esfera de pontos que gira com o dedo para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, classifica cada cliente por regime tributário e setor, sugere correções e gera um TXT e um XML padrão para importar no sistema contábil. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
 <style>
@@ -55,7 +55,10 @@ a{color:var(--ink)}
 .hero .mod{display:flex;flex-direction:column;gap:16px;justify-content:space-between}
 .globe{position:relative;min-height:320px;display:grid;place-items:center;padding:0;overflow:hidden}
 .globe canvas{width:100%;height:100%;position:absolute;inset:0}
-.globe .lbl{position:absolute;left:20px;bottom:16px;font-size:13px;color:var(--sub)}
+.globe .lbl{position:absolute;left:20px;right:20px;bottom:16px;font-size:13px;color:var(--sub);pointer-events:none}
+.globe canvas{touch-action:none;cursor:grab}
+.gpop{position:absolute;left:12px;right:12px;bottom:12px;background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:16px;display:grid;gap:8px;box-shadow:0 12px 32px rgba(10,10,11,.18);animation:in .52s var(--ez)}
+.gpop[hidden]{display:none}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--ln);padding-top:16px}
 .fig b{display:block;font-size:28px;font-weight:300;letter-spacing:-.02em;line-height:1.1}.fig span{font-size:13px;color:var(--sub)}
 .bars{display:grid;gap:10px}
@@ -164,7 +167,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="row"><a class="pill" href="#arquivos" style="text-decoration:none">Enviar arquivos do mês</a><a class="link" href="#clientes">Ver clientes ›</a></div>
       <div class="figs" id="figs"></div>
     </div>
-    <div class="mod globe" aria-hidden="true"><canvas id="gl"></canvas><span class="lbl" id="glLbl"></span></div>
+    <div class="mod globe"><canvas id="gl" role="img" aria-label="Esfera de pontos dos clientes. Pontos em âmbar são clientes para conferir; a mesma lista está em Ela achou algo."></canvas><span class="lbl" id="glLbl"></span><div class="gpop" id="gPop" hidden></div></div>
   </div>
   <div class="two">
     <div class="mod"><h3>Por regime</h3><div class="bars" id="bReg" style="margin-top:16px"></div></div>
@@ -432,9 +435,9 @@ function rPainel(){
  const r={},s={};L.forEach(c=>{r[c.regime]=(r[c.regime]||0)+1;s[c.setor]=(s[c.setor]||0)+1});
  bars($('bReg'),r,REG);bars($('bSet'),s,SET);
  $('alerts').innerHTML=att.length?att.map(c=>`<div class="alert"><h3><span class="dot"></span>${esc(c.nome)}</h3><p class="sub">${c.novo?'Cliente novo · ':''}Hoje: <b style="color:var(--ink);font-weight:500">${esc(cat(c))}</b> · Ela sugere: <span class="mark">${esc(c.sug.regime)}-${esc(c.sug.setor)}</span></p><p class="sub" style="font-size:14px">${esc(c.sug.motivo)}</p><div class="row"><button class="link" data-ok="${esc(c.id)}">Trocar para ${esc(c.sug.regime)}-${esc(c.sug.setor)} ›</button><button class="link" data-keep="${esc(c.id)}">Manter ${esc(cat(c))}</button><button class="link" data-ed="${esc(c.id)}">Abrir</button></div></div>`).join(''):'<p class="sub">Nada para conferir agora.</p>';
- $('glLbl').textContent=att.length?`${att.length} ${att.length>1?'pontos':'ponto'} em âmbar: ela achou algo`:L.length?'Tudo conferido':'';
+ $('glLbl').textContent=att.length?`Arraste para girar. Toque num ponto âmbar: ${att.length>1?att.length+' clientes pedem':'1 cliente pede'} conferência.`:L.length?'Arraste para girar. Tudo conferido.':'';
  $('nAtt').textContent=att.length||'';
- globe.att=att.length;globe.n=L.length;
+ globe.att=att.length;globe.n=L.length;globe.ids=att.map(c=>c.id);if(globe.sel&&!globe.ids.includes(globe.sel))globe.fechar?.();
 }
 function rArquivos(){
  $('files').innerHTML=S.files.map((f,i)=>f.erro?`<div class="mod file"><div><h3>${esc(f.nome)}</h3><p class="warn" style="margin-top:6px">${esc(f.erro)}</p></div><button class="btn sm" data-rm="${i}">Tirar</button></div>`:(()=>{const c=S.clientes.get(f.cnpj);const reg=f.regime==='NORMAL'?(c&&['LP','LR'].includes(c.regime)?c.regime:'LP ou LR'):f.regime;
@@ -584,20 +587,52 @@ $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
  }catch(x){$('xRes').innerHTML='<p class="warn">Não consegui ler esse arquivo. Confira se é .xlsx ou .csv com títulos na primeira linha.</p>'}
 });
 
-/* ---------- girassol (esfera de pontos) ---------- */
-const globe={att:0,n:0,a:0};
-{const cv=$('gl'),cx=cv.getContext('2d');const N=377,P=[];const ga=Math.PI*(3-Math.sqrt(5));
+/* ---------- girassol (esfera de pontos, gira com o dedo) ---------- */
+const globe={att:0,n:0,ids:[],a:0,t:-.35,va:.0025,vt:0,sel:null,drag:null,idle:0};
+{const cv=$('gl'),cx=cv.getContext('2d'),pop=$('gPop');const N=377,P=[],F=[];const ga=Math.PI*(3-Math.sqrt(5));
  for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),t=ga*i;P.push([Math.cos(t)*r,y,Math.sin(t)*r])}
  const still=matchMedia('(prefers-reduced-motion:reduce)');let W=0,H=0,ink='#000',amb='#FFB547';
- const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);const cs=getComputedStyle(document.body);ink=cs.color;amb=getComputedStyle($('nAtt')).color};
+ const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);ink=getComputedStyle(document.body).color;amb=getComputedStyle($('nAtt')).color};
  const ro=new ResizeObserver(size);ro.observe(cv);
- function draw(){if(!W){requestAnimationFrame(draw);return}cx.clearRect(0,0,W,H);const R=Math.min(W,H)*.38,ox=W/2,oy=H/2,ca=Math.cos(globe.a),sa=Math.sin(globe.a),tl=-.35,ct=Math.cos(tl),st=Math.sin(tl);
-  
-  for(let i=0;i<N;i++){let[x,y,z]=P[i];const x2=x*ca+z*sa,z2=-x*sa+z*ca;const y2=y*ct-z2*st,z3=y*st+z2*ct;
-   const d=(z3+1)/2;const isA=globe.att&&(i*7)%N<globe.att*6;
-   cx.globalAlpha=.12+d*.88;cx.fillStyle=isA?amb:ink;cx.beginPath();cx.arc(ox+x2*R,oy-y2*R,(isA?1.6:1)+d*1.6,0,7);cx.fill()}
-  cx.globalAlpha=1;if(!still.matches&&!document.hidden)globe.a+=.0025;requestAnimationFrame(draw)}
+ const dono=i=>{if(!globe.att)return -1;const k=Math.floor(((i*7)%N)/6);return k<globe.ids.length?k:-1};
+ function draw(){
+  if(W){cx.clearRect(0,0,W,H);const R=Math.min(W,H)*.38,ox=W/2,oy=H/2,ca=Math.cos(globe.a),sa=Math.sin(globe.a),ct=Math.cos(globe.t),st=Math.sin(globe.t);F.length=0;
+   const selK=globe.sel?globe.ids.indexOf(globe.sel):-1;
+   for(let i=0;i<N;i++){const[x,y,z]=P[i];const x2=x*ca+z*sa,z2=-x*sa+z*ca;const y2=y*ct-z2*st,z3=y*st+z2*ct;
+    const d=(z3+1)/2,k=dono(i),px=ox+x2*R,py=oy-y2*R;
+    if(k>=0){const on=k===selK;cx.globalAlpha=.25+d*.75;cx.fillStyle=amb;cx.beginPath();cx.arc(px,py,(on?3.2:2.2)+d*2.2,0,7);cx.fill();
+     if(on&&d>.5){cx.globalAlpha=.5;cx.strokeStyle=amb;cx.lineWidth=1.5;cx.beginPath();cx.arc(px,py,9+d*3,0,7);cx.stroke()}
+     if(d>.45)F.push([px,py,k])}
+    else{cx.globalAlpha=.12+d*.88;cx.fillStyle=ink;cx.beginPath();cx.arc(px,py,1+d*1.6,0,7);cx.fill()}}
+   cx.globalAlpha=1;
+   if(!globe.drag&&!document.hidden){
+    const auto=still.matches||globe.sel?0:.0025;
+    globe.va+= (auto-globe.va)*(performance.now()-globe.idle>1500?.02:0);globe.vt*=.94;
+    globe.a+=globe.va;globe.t=Math.max(-1.2,Math.min(1.2,globe.t+globe.vt));}
+  }
+  requestAnimationFrame(draw)}
  requestAnimationFrame(draw);
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);globe.drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};globe.va=0;globe.vt=0;cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{const g=globe.drag;if(!g){const h=hit(e);cv.style.cursor=h>=0?'pointer':'grab';return}
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;g.x=e.clientX;g.y=e.clientY;
+  globe.a+=dx*.008;globe.t=Math.max(-1.2,Math.min(1.2,globe.t+dy*.008));globe.va=dx*.008;globe.vt=dy*.008});
+ const fim=e=>{const g=globe.drag;if(!g)return;globe.drag=null;globe.idle=performance.now();cv.style.cursor='grab';
+  if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<6){globe.va=0;globe.vt=0;const k=hit(e);if(k>=0)mostrar(globe.ids[k]);else fechar()}
+  if(still.matches){globe.va=0;globe.vt=0}};
+ cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);
+ function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,bd=22;
+  for(const[px,py,k]of F){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;b=k}}return b}
+ function mostrar(id){const c=S.clientes.get(id);if(!c||!c.sug){fechar();return}globe.sel=id;
+  pop.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h3><span class="dot" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>${esc(c.nome)}</h3><button class="btn sm" id="gX" aria-label="Fechar">Fechar</button></div>
+  <p class="sub" style="font-size:14px">${c.novo?'Cliente novo · ':''}Hoje <b style="color:var(--ink);font-weight:500">${esc(cat(c))}</b> · ela sugere <span class="mark">${esc(c.sug.regime)}-${esc(c.sug.setor)}</span></p>
+  <p style="font-size:15px">${esc(c.sug.motivo)}</p>
+  <p class="sub" style="font-size:14px">O que fazer: conferir o regime de ${esc(c.nome)} e decidir a categoria. ${c.ultimo===MES?'O pacote do mês já saiu: se trocar, gere de novo.':'O pacote do mês ainda falta.'}</p>
+  <div class="row"><button class="link" data-ok="${esc(c.id)}">Trocar para ${esc(c.sug.regime)}-${esc(c.sug.setor)} ›</button><button class="link" data-keep="${esc(c.id)}">Manter</button><button class="link" data-ed="${esc(c.id)}">Abrir</button></div>`;
+  pop.hidden=false;$('gX').onclick=fechar;$('glLbl').hidden=true}
+ function fechar(){globe.sel=null;pop.hidden=true;$('glLbl').hidden=false;globe.idle=performance.now()}
+ globe.fechar=fechar;
+ pop.addEventListener('click',e=>{if(e.target.closest('[data-ok],[data-keep],[data-ed]'))setTimeout(fechar,0)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)fechar()});
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',size);new MutationObserver(size).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
 
