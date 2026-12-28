@@ -48,9 +48,9 @@ widget = {
     const bar = (n, goal, w) => Dots({ data: Array.from({ length: GOAL }, (_, j) => (j < n ? 1 : 0)), columns: 15, gap: 0.3, color: accent, empty: TRACK, today: goal > 0 ? goal - 1 : undefined, width: w, height: Math.ceil((w / 19.2) * 2.3), label: n + " de " + GOAL + ", meta do mês " + goal });
     const col = (name, k, plan, w, add, sub) => { const goal = target(ctx, plan); return VStack({ align: "leading", spacing: 0, width: w, maxHeight: f === "medium" ? "infinity" : undefined },
       Link(DOC, VStack({ align: "leading", spacing: 0, width: w }, HStack({ spacing: 4, width: w, height: 18 }, second(name), Spacer({ minLength: 4 }), Icon("flag", { font: 17, color: muted, label: "Meta do mês" }), t(goal, 15, "regular", { color: muted, label: "Meta do mês " + goal })),
-      t(s[k] + " de " + GOAL, 28, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.7, height: 34, padding: { top: 2, bottom: 2 } }))),
+      t(s[k] + " de " + GOAL, 28, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.7, height: 34, padding: { top: 2, bottom: 2 } }),
       f === "medium" ? Spacer({ minLength: 0 }) : null,
-      bar(s[k], goal, w),
+      bar(s[k], goal, w))),
       HStack({ spacing: 8, padding: { top: 8 }, margin: { leading: -4, bottom: f === "medium" ? -4 : 0 } }, minus(k, sub, "Tirar 1 " + name.toLowerCase()), plus(add, "Mais 1 " + name.toLowerCase()))); };
     const board = w => { const c = (w - 20) / 2; return HStack({ spacing: 20, align: "top", maxHeight: f === "medium" ? "infinity" : undefined }, col("Empresas", "emp", PLAN_EMP, c, "addEmp", "subEmp"), col("PMEs", "pme", PLAN_PME, c, "addPme", "subPme")); };
     const meet = nextMeet(ctx);
@@ -82,9 +82,9 @@ widget = {
       Chart({ type: "bar", data: PLAN_EMP.map((y, j) => ({ x: MES[j], y })), color: accent, highlight: i >= 0 && i < 12 ? i : undefined, barRadius: 3, yAxis: false, axisColor: muted, ...(h === "infinity" ? { maxHeight: h } : { height: h }) }));
 
     if (wide) { const half = (room - 32) / 2; return HStack({ ...root, spacing: 32, align: "top" },
-      VStack({ align: "leading", spacing: 16, width: half, maxHeight: "infinity" }, board(half), money2(half), chart("infinity")),
+      VStack({ align: "leading", spacing: 16, width: half, maxHeight: "infinity" }, board(half), Link(DOC, VStack({ align: "leading", spacing: 16, width: half, maxHeight: "infinity" }, money2(half), chart("infinity")))),
       VStack({ width: half, maxHeight: "infinity" }, list)); }
-    if (f === "extraLarge") return VStack({ ...root, align: "leading", spacing: 12 }, board(room), money2(room), chart(120), list);
+    if (f === "extraLarge") return VStack({ ...root, align: "leading", spacing: 12 }, board(room), Link(DOC, VStack({ align: "leading", spacing: 12, width: room }, money2(room), chart(120))), list);
     return VStack({ ...root, align: "leading", spacing: 12 }, board(room), money2(room), list);
   },
   extraWide: ctx => widget.render(ctx),
