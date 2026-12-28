@@ -1,5 +1,5 @@
 // Metas 2027 da Sphera: clientes fechados contra o plano, receita mensal e marcos do ano.
-const DOC = "https://claude.ai/artifact/QmNu9JcoTQgsypWM7dDqzz";   // o documento "Sphera — Agenda e metas 2027"
+const DOC = "https://claude.ai/artifact/6Ta9aL8SNDrzCyHN5q1RZZ";   // o artifact "Planejamento 2027"
 const GOAL = 30, PRICE_EMP = 3000, PRICE_PME = 120, MRR_GOAL = 93600;
 const PLAN_EMP = [0, 1, 2, 4, 6, 9, 12, 15, 18, 22, 26, 30];
 const PLAN_PME = [1, 2, 4, 6, 8, 10, 13, 16, 19, 23, 27, 30];
