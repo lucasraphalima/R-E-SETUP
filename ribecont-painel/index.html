@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel fiscal Ribecont</title>
-<meta name="claude:search" content="Painel fiscal no estilo Sphera, com uma esfera de pontos que gira com o dedo para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, classifica cada cliente por regime tributário e setor, sugere correções e gera um TXT e um XML padrão para importar no sistema contábil. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
+<meta name="claude:search" content="Painel fiscal no estilo Sphera, com uma esfera de pontos que gira com o dedo para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, classifica cada cliente por regime tributário e setor, sugere correções e gera o TXT no layout fiscal do Alterdata e um XML de resumo. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
 <style>
@@ -181,7 +181,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <!-- ARQUIVOS -->
 <section class="view" id="v-arquivos" aria-labelledby="t-arq">
-  <div class="head"><div><h1 id="t-arq">Arquivos</h1><p class="sub">Entra SPED/EFD em TXT ou nota fiscal em XML. Ela lê, acha o cliente, confere a categoria e prepara o TXT e o XML padrão para o sistema contábil.</p></div></div>
+  <div class="head"><div><h1 id="t-arq">Arquivos</h1><p class="sub">Entra SPED/EFD em TXT ou nota fiscal em XML. Ela lê, acha o cliente, confere a categoria e prepara o TXT no layout do Alterdata, pronto para importar.</p></div></div>
   <div class="mod">
     <div class="drop" id="drop">
       <h3>Solte os arquivos aqui</h3>
@@ -194,11 +194,12 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="row" id="genRow" style="margin-top:16px;display:none"><button class="pill" id="gen">Gerar TXT e XML</button><button class="link" id="clr">Limpar a lista</button></div>
   <div class="mod out" id="out" style="display:none">
     <div class="row" style="justify-content:space-between">
-      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-o="txt">TXT</button><button role="tab" aria-selected="false" data-o="xml">XML</button></div>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-o="txt">Alterdata (TXT)</button><button role="tab" aria-selected="false" data-o="xml">XML</button></div>
       <div class="row"><button class="btn sm" id="cp">Copiar</button><button class="btn sm" id="dl">Baixar</button></div>
     </div>
     <pre id="outPre"></pre>
-    <p class="sub" style="font-size:13px;margin-top:12px">Layout padrão Ribecont v1, de exemplo. Quando vocês mandarem o layout de importação do sistema contábil (Domínio, Alterdata, Questor…), ela passa a gerar no formato dele.</p>
+    <div id="avisos"></div><details id="confWrap" style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Conferir campo a campo</summary><div class="scroll"><table class="spec" id="confTbl"></table></div></details>
+    <p class="sub" style="font-size:13px;margin-top:12px">Layout Fiscal Alterdata (Pack), largura fixa, registros 001 nota, 002 valores, 003 participante e 010 itens. No Alterdata: Lançamentos › Importação e Exportação › SPED Layout Alterdata › Movimentação. <a href="https://ajuda.alterdata.com.br/pack/2-layout-fiscal">Manual do layout ›</a></p>
   </div>
 </section>
 
@@ -214,7 +215,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="head"><div><h1 id="t-cat">Categorias</h1><p class="sub">O que ela usa para classificar. Categoria = regime + setor (ex.: SN-COM é Simples Nacional, comércio). Resumo das regras; o contador confere antes de valer.</p></div></div>
   <div class="cats" id="cats"></div>
   <div class="mod" style="margin-top:12px"><h3>Setores e o que muda em cada regime</h3><div class="scroll" style="margin-top:12px"><table class="spec" id="setTbl"></table></div></div>
-  <div class="mod" style="margin-top:12px"><h3>Layout do TXT padrão (v1)</h3><p class="sub" style="margin-top:6px">Linhas separadas por barra vertical, como o SPED. Uma linha por registro.</p><div class="scroll" style="margin-top:12px"><table class="spec stack" id="lay"></table></div></div>
+  <div class="mod" style="margin-top:12px"><h3>Layout Fiscal Alterdata</h3><p class="sub" style="margin-top:6px">Largura fixa: cada campo tem posição certa na linha. Texto em maiúsculas sem acento, número sem ponto nem vírgula, completado com zeros à esquerda. Fonte: <a href="https://ajuda.alterdata.com.br/pack/2-layout-fiscal">manual do Alterdata</a>.</p><div class="scroll" style="margin-top:12px"><table class="spec stack" id="lay"></table></div></div>
 </section>
 
 <!-- BASE -->
@@ -249,6 +250,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <label>Setor<select id="fSet"></select></label>
     <label>UF<input id="fUf" maxlength="2"></label>
     <label>Responsável<input id="fResp"></label>
+    <label>Código da empresa no Alterdata<input id="fCod" inputmode="numeric" maxlength="5" placeholder="00101"></label>
   </div>
   <div id="dSug"></div>
   <div class="row" style="justify-content:space-between">
@@ -303,7 +305,7 @@ const EXEMPLO=[
  ['12.345.678/0001-10','Ana Costa Design','MEI','SER','7410-2/02','SP','Carla'],
  ['12.345.678/0001-11','Loja Estilo Urbano','SN','COM','4781-4/00','SP','Bruno'],
  ['12.345.678/0001-12','Associação Bem Viver','IMU','SER','9430-8/00','SP','Diego']
-].map(([cnpj,nome,regime,setor,cnae,uf,resp],i)=>({id:dig(cnpj),cnpj,nome,regime,setor,cnae,uf,resp,origem:'manual',ultimo:i%3===0?'':MES,exemplo:true,
+].map(([cnpj,nome,regime,setor,cnae,uf,resp],i)=>({id:dig(cnpj),cnpj,nome,regime,setor,cnae,uf,resp,codAlt:String(101+i).padStart(5,'0'),origem:'manual',ultimo:i%3===0?'':MES,exemplo:true,
  sug:nome==='Loja Estilo Urbano'?{regime:'LP',setor:'COM',motivo:'As 3 últimas notas saíram com CRT 3 (regime normal). Pode ter saído do Simples.',de:'arquivo'}:null}));
 
 let S={view:'painel',q:'',f:'',sort:'nome',dir:1,clientes:new Map(),files:[],out:null,oTab:'txt',modo:'carregando',chat:[]};
@@ -320,20 +322,31 @@ async function lote(arr){for(const c of arr){await salvar(c)}}
 let tt;function toast(m,undo){$('tMsg').textContent=m;const u=$('tUndo');u.hidden=!undo;u.onclick=()=>{undo();$('toast').classList.remove('on')};$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 
 /* ---------- leitura de arquivos ---------- */
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,''));return isNaN(n)?0:n};
+const numBR=v=>num(String(v??'').replace(/\./g,'').replace(',','.'));
 function lerXML(txt,nome){
  const d=new DOMParser().parseFromString(txt,'application/xml');
  if(d.getElementsByTagName('parsererror').length)return[{nome,erro:'XML com defeito: não deu para ler.'}];
- const g=(el,t)=>el?.getElementsByTagName(t)[0]?.textContent?.trim()||'';
+ const el=(p,t)=>p?.getElementsByTagName(t)[0]||null;
+ const g=(p,t)=>el(p,t)?.textContent?.trim()||'';
  const infs=[...d.getElementsByTagName('infNFe')];
  if(!infs.length)return[{nome,erro:'Não achei NF-e neste XML (procurei a tag infNFe).'}];
  const porEmit={};
  for(const inf of infs){
-  const em=inf.getElementsByTagName('emit')[0];const cnpj=g(em,'CNPJ')||g(em,'CPF');
-  const crt=g(em,'CRT');const cnae=g(em,'CNAE');
-  const cf=[...inf.getElementsByTagName('CFOP')].map(x=>x.textContent.trim());
-  const doc={num:g(inf.getElementsByTagName('ide')[0],'nNF'),data:(g(inf,'dhEmi')||g(inf,'dEmi')).slice(0,10),valor:parseFloat(g(inf.getElementsByTagName('ICMSTot')[0],'vNF'))||0,cfop:[...new Set(cf)].join(' ')};
-  const k=dig(cnpj);porEmit[k]??={nome,tipo:'NF-e (XML)',cnpj:k,razao:g(em,'xNome'),uf:g(em,'UF'),cnae,crt,cfops:new Set(),docs:[]};
-  cf.forEach(x=>porEmit[k].cfops.add(x));porEmit[k].docs.push(doc);
+  const em=el(inf,'emit'),de=el(inf,'dest'),ide=el(inf,'ide'),tot=el(inf,'ICMSTot'),ee=el(em,'enderEmit'),ed=el(de,'enderDest');
+  const cnpj=g(em,'CNPJ')||g(em,'CPF'),crt=g(em,'CRT'),cnae=g(em,'CNAE');
+  const itens=[...inf.getElementsByTagName('det')].map(dt=>{const pr=el(dt,'prod'),im=el(dt,'imposto'),ic=el(im,'ICMS'),ip=el(im,'IPI'),pi=el(im,'PIS'),co=el(im,'COFINS');
+   const csosn=g(ic,'CSOSN'),cst=g(ic,'CST'),orig=g(ic,'orig')||'0';
+   return{cod:g(pr,'cProd'),ean:/^\d+$/.test(g(pr,'cEAN'))?g(pr,'cEAN'):'',desc:g(pr,'xProd'),ncm:g(pr,'NCM'),cfop:g(pr,'CFOP'),un:g(pr,'uCom'),qtd:num(g(pr,'qCom')),vProd:num(g(pr,'vProd')),vDesc:num(g(pr,'vDesc')),vFrete:num(g(pr,'vFrete')),vSeg:num(g(pr,'vSeg')),vOutro:num(g(pr,'vOutro')),
+    cst3:csosn||(orig+(cst||'90').padStart(2,'0')),cstN:csosn?'':cst,csosn,vBC:num(g(ic,'vBC')),pICMS:num(g(ic,'pICMS')),vICMS:num(g(ic,'vICMS')),vBCST:num(g(ic,'vBCST')),vST:num(g(ic,'vICMSST')),
+    cstIPI:g(ip,'CST'),vIPI:num(g(ip,'vIPI')),cstPIS:g(pi,'CST'),vBCPIS:num(g(pi,'vBC')),pPIS:num(g(pi,'pPIS')),vPIS:num(g(pi,'vPIS')),cstCOF:g(co,'CST'),vBCCOF:num(g(co,'vBC')),pCOF:num(g(co,'pCOFINS')),vCOF:num(g(co,'vCOFINS'))}});
+  const doc={num:g(ide,'nNF'),serie:g(ide,'serie'),mod:g(ide,'mod')||'55',data:(g(ide,'dhEmi')||g(ide,'dEmi')).slice(0,10),dataES:(g(ide,'dhSaiEnt')||g(ide,'dSaiEnt')||g(ide,'dhEmi')||g(ide,'dEmi')).slice(0,10),
+   tpNF:g(ide,'tpNF'),natOp:g(ide,'natOp'),fin:g(ide,'finNFe'),indFinal:g(ide,'indFinal'),indPres:g(ide,'indPres'),chave:(inf.getAttribute('Id')||'').replace(/^NFe/,''),
+   valor:num(g(tot,'vNF')),itens,
+   part:{doc:g(de,'CNPJ')||g(de,'CPF')||g(de,'idEstrangeiro'),nome:g(de,'xNome'),end:[g(ed,'xLgr'),g(ed,'nro')].filter(Boolean).join(', '),bairro:g(ed,'xBairro'),cidade:g(ed,'xMun'),cmun:g(ed,'cMun'),cep:g(ed,'CEP'),uf:g(ed,'UF'),fone:g(ed,'fone'),ie:g(de,'IE'),pais:g(ed,'cPais')||'1058',naoContrib:g(de,'indIEDest')==='9'},
+   cfop:[...new Set(itens.map(i=>i.cfop))].join(' ')};
+  const k=dig(cnpj);porEmit[k]??={nome,tipo:'NF-e (XML)',cnpj:k,razao:g(em,'xNome'),uf:g(ee,'UF'),cnae,crt,cfops:new Set(),docs:[]};
+  itens.forEach(i=>porEmit[k].cfops.add(i.cfop));porEmit[k].docs.push(doc);
  }
  return Object.values(porEmit).map(f=>{
   const cr={'1':'SN','2':'SN','4':'MEI'}[f.crt];
@@ -341,7 +354,7 @@ function lerXML(txt,nome){
   f.motivo=f.crt==='3'?'CRT 3 na nota: regime normal (Presumido ou Real). Confere qual.':cr?`CRT ${f.crt} na nota: ${REG[cr].n}${f.crt==='2'?' acima do sublimite':''}.`:'Nota sem CRT.';
   if(f.crt==='3')f.regime='NORMAL';
   const cfs=[...f.cfops];
-  f.setor=setorDoCnae(f.cnae)||(cfs.some(c=>/^[56]10[1-3]/.test(c))?'IND':cfs.some(c=>/^[56]10[2-5]/.test(c)||/^[56]40[3-5]/.test(c))?'COM':cfs.some(c=>/^[56]9(33|49)/.test(c))?'SER':'');
+  f.setor=setorDoCnae(f.cnae)||(cfs.some(c=>/^[56]10[13]/.test(c))?'IND':cfs.some(c=>/^[56]10[2-5]/.test(c)||/^[56]40[3-5]/.test(c))?'COM':cfs.some(c=>/^[56]9(33|49)/.test(c))?'SER':'');
   f.setorMotivo=f.cnae?`CNAE ${f.cnae}.`:cfs.length?`Pelos CFOP ${cfs.slice(0,3).join(', ')}.`:'';
   f.cfops=cfs;f.total=f.docs.reduce((a,b)=>a+b.valor,0);return f});
 }
@@ -350,16 +363,23 @@ function lerSPED(txt,nome){
  if(!L.length||!L[0].startsWith('|0000|'))return[{nome,erro:'Não parece SPED: a primeira linha deveria começar com |0000|.'}];
  const regs=new Set(L.map(l=>l.split('|')[1]));
  const contrib=regs.has('0110')||regs.has('M200')||regs.has('M600');
- const f0=L[0].split('|');const f={nome,docs:[],cfops:[]};
- let n=0,tot=0;
- for(const l of L){const p=l.split('|');if(p[1]==='C100'||p[1]==='A100'){n++;tot+=parseFloat((p[12]||'0').replace(/\./g,'').replace(',','.'))||0}
-  if(p[1]==='C170'&&p[11])f.cfops.push(p[11]);if(p[1]==='C190'&&p[3])f.cfops.push(p[3])}
+ const f0=L[0].split('|');const f={nome,docs:[],notas:[],cfops:[]};
+ const parts={};let n=0,tot=0,cur=null;
+ const dt=s=>s&&s.length===8?`${s.slice(4)}-${s.slice(2,4)}-${s.slice(0,2)}`:'';
+ for(const l of L){const p=l.split('|');
+  if(p[1]==='0150')parts[p[2]]={doc:p[5]||p[6],nome:p[3],pais:p[4],ie:p[7],cmun:p[8],end:[p[10],p[11]].filter(Boolean).join(', '),bairro:p[13]};
+  if(p[1]==='C100'||p[1]==='A100'){n++;tot+=numBR(p[12]);
+   if(p[1]==='C100'){cur={oper:p[2],emit:p[3],part:p[4],mod:p[5],sit:p[6],serie:p[7],num:p[8],chave:p[9],data:dt(p[10]),dataES:dt(p[11])||dt(p[10]),valor:numBR(p[12]),pgto:p[13],vDesc:numBR(p[14]),vFrete:numBR(p[18]),vSeg:numBR(p[19]),vOutro:numBR(p[20]),vBC:numBR(p[21]),vICMS:numBR(p[22]),vBCST:numBR(p[23]),vST:numBR(p[24]),vIPI:numBR(p[25]),grupos:{}};f.notas.push(cur)}else cur=null}
+  if(cur&&p[1]==='C170'){const k=p[11]+'|'+p[10];const gq=cur.grupos[k]??={cfop:p[11],cst:p[10],vl:0,bc:0,aliq:numBR(p[14]),icms:0,st:0,ipi:0};gq.vl+=numBR(p[7]);gq.bc+=numBR(p[13]);gq.icms+=numBR(p[15]);if(p[11])f.cfops.push(p[11])}
+  if(cur&&p[1]==='C190'){const k=p[3]+'|'+p[2];cur.grupos[k]={cfop:p[3],cst:p[2],aliq:numBR(p[4]),vl:numBR(p[5]),bc:numBR(p[6]),icms:numBR(p[7]),bcst:numBR(p[8]),st:numBR(p[9]),ipi:numBR(p[11]),c190:true};if(p[3])f.cfops.push(p[3])}
+ }
+ f.notas.forEach(x=>x.partInfo=parts[x.part]||{doc:x.part});
  f.cfops=[...new Set(f.cfops)];f.ndoc=n;f.total=tot;
  const per=s=>s&&s.length===8?`${s.slice(4)}-${s.slice(2,4)}`:'';
  if(contrib){
   f.tipo='EFD Contribuições (TXT)';f.razao=f0[8];f.cnpj=dig(f0[9]);f.uf=f0[10];f.periodo=per(f0[6]);
   const inc=(L.find(l=>l.startsWith('|0110|'))||'').split('|')[2];const nat=f0[13];const at=f0[14];
-  f.regime=['01','02','03','04','05'].includes(nat)&&nat!=='00'?'IMU':inc==='1'||inc==='3'?'LR':inc==='2'?'LP':'';
+  f.regime=['01','02','03','04','05'].includes(nat)?'IMU':inc==='1'||inc==='3'?'LR':inc==='2'?'LP':'';
   f.motivo=f.regime==='IMU'?`Natureza da PJ ${nat}: entidade imune ou isenta.`:inc?`Registro 0110 com regime ${inc} (${inc==='2'?'cumulativo':'não cumulativo'}): ${REG[f.regime].n}.`:'Sem registro 0110.';
   f.setor={'0':'IND','1':'SER','2':'COM','4':'CON'}[at]||'';f.setorMotivo=at?`Indicador de atividade ${at} no 0000.`:'';
  }else{
@@ -391,29 +411,79 @@ async function receber(arqs){
  S.out=null;render();
 }
 
+/* ---------- Layout Fiscal Alterdata (largura fixa) ---------- */
+const ALT={"001":[["Tipo do registro",1,3,"N",0],["Código da Empresa",4,8,"N",0],["Espécie NF",9,13,"A",0],["Serie NF",14,18,"A",0],["Número NF",19,37,"A",0],["Data de Emissão",38,43,"N",0],["Data de Entrada/Saída",44,49,"N",0],["Tipo da Nota",50,50,"A",0],["Registro Sequencial para cada NF",51,56,"N",0],["Cancelamento de notas",57,57,"A",0],["Código Fiscal (CFOP)",58,61,"N",0],["Código de situação tributária (CST) ICMS",62,64,"N",0],["Código ou CNPJ do (Fornecedor / Cliente)",65,80,"A",0],["Código ou CNPJ do destinatário",81,96,"A",0],["Código ou CNPJ do remetente",97,112,"A",0],["Código ou CNPJ do consignatário",113,128,"A",0],["Código ou CNPJ da transportadora",129,144,"A",0],["Chave de Acesso (Nota fiscal eletrônica)",145,188,"N",0],["Código da Natureza da operação",189,203,"N",0],["Descrição da Natureza da Operação",204,303,"A",0],["Emissão Própria",304,304,"A",0],["Tipo de tomador",305,305,"A",0],["Código de Situação do Documento no SPED",306,307,"A",0],["Descrição da situação no SPED",308,357,"A",0],["Tipo de Pagamento",358,359,"N",0],["Zeros",360,360,"N",0],["Número Inicial Formulário (PI)",361,369,"N",0],["Zeros",370,370,"N",0],["Número Final Formulário (PI)",371,379,"N",0],["Número AIDF",380,384,"A",0],["Branco",385,399,"A",0],["Ano AIDF",400,403,"N",0],["Código CIF_FOB",404,404,"N",0],["Código de Modelo Fiscal",405,406,"A",0],["Nota de Combustível",407,407,"A",0],["Branco",408,408,"A",0],["Código do Tipo de Receita (Simples Nacional)",409,411,"A",0],["Placa do Veículo",412,418,"A",0],["Quantidade de volumes transportados",419,423,"N",0],["Peso bruto transportado",424,437,"N",2],["Peso liquido transportado",438,451,"N",2],["Número da Fatura",452,460,"A",0],["Descrição Complementar do Título de Crédito",461,480,"A",0],["Tipo de documento",481,482,"N",0],["Zeros",483,496,"N",0],["UF da Placa do Veículo",497,498,"A",0],["Tipo de Operação Contábil",499,501,"N",0],["Emissão própria da Fatura",502,502,"A",0],["Tipo de Ligação",503,503,"N",0],["Tensão",504,505,"N",0],["Tipo de assinante",506,506,"N",0],["Tipo CT-e/BP-e",507,507,"A",0],["Código da Base de Cálculo do Crédito",508,509,"A",0],["Indicador da Natureza do Frete Contratado",510,510,"A",0],["Código situação tributária COFINS(CST)",511,512,"A",0],["Código situação tributária PIS (CST)",513,514,"A",0],["Valor Mercadorias",515,528,"N",2],["Nome do Arquivo Mestre",529,543,"A",0],["Chave de Codificação Digital",544,575,"A",0],["Número CCF",576,594,"N",0],["Tipo de Receita",595,595,"N",0],["Município de origem do serviço",596,602,"N",0],["Município de destino do serviço",603,609,"N",0],["Tipo Cliente",610,611,"N",0],["Cód. Terminal",612,614,"N",0],["Data Ini. Vigência Terminal",615,622,"N",0],["Referência Terminal",623,628,"N",0],["Consumidor Final",629,629,"A",0],["Código da área",630,632,"N",0],["Identificação do terminal faturado",633,641,"N",0],["Chave CT-e/BP-e",642,686,"N",0],["Indicador de presença",687,688,"N",0],["Finalidade",689,689,"N",0],["Tipo Finalidade",690,691,"N",0],["NFCom Substituído",692,735,"N",0],["CNPJ Centralizador",736,749,"N",0],["UF Centralizado",750,751,"N",0],["Valor do FUST",752,766,"N",2],["Valor do FUNTTEL",767,781,"N",2],["Tipo Participação",782,782,"N",0],["Potência",783,790,"N",3],["Tipo de Fonte",791,791,"N",0],["Energia Excedente",792,799,"N",3],["Posto Tarifário",800,800,"N",0],["Energia Injetada",801,808,"N",3],["Chave Faturamento em conjunto - NFAg",809,852,"N",0],["Modalidade de transporte",853,853,"N",0],["Tipo da Guia de Trânsito",854,854,"N",0],["UF de emissão da guia",855,856,"A",0],["Série da guia",857,865,"A",0],["Número da guia",866,874,"N",0]],"002":[["Tipo do registro",1,3,"N",0],["Valor Contábil",4,17,"N",2],["Valor ICMS Base",18,31,"N",2],["ICMS Alíquota",32,37,"N",2],["Valor ICMS",38,51,"N",2],["Valor ICMS Isentas",52,65,"N",2],["Valor ICMS Outras",66,79,"N",2],["Valor ICMS Ajuste",80,93,"N",2],["Valor de Desconto",94,107,"N",2],["Valor de despesas acessórias",108,121,"N",2],["Alíquota FCP (Fundo de Combate à Pobreza)",122,127,"N",2],["Valor IPI Base",128,141,"N",2],["IPI Alíquota",142,147,"N",2],["Valor IPI",148,161,"N",2],["Valor IPI Isentas",162,175,"N",2],["Valor IPI Outras",176,189,"N",2],["Valor IPI Ajuste",190,203,"N",2],["Valor IPI não aproveitado",204,217,"N",2],["Base da Substituição tributária",218,231,"N",2],["Valor da Substituição tributária",232,245,"N",2],["Código da antecipação tributária",246,246,"A",0],["Base ICMS Interest.(Sub.Trib Interna RJ, GO e DF)",247,260,"N",2],["Valor ICMS Interest.(Sub.Trib Interna RJ, GO e DF)",261,274,"N",2],["ICMS Normal (GO)",275,288,"N",2],["Base do Diferencial",289,302,"N",2],["Zeros",303,304,"N",0],["Alíquota do Diferencial",305,310,"N",2],["Valor do Diferencial",311,324,"N",2],["Base crédito PIS",325,338,"N",2],["Base crédito COFINS",339,352,"N",2],["Base crédito IR",353,366,"N",2],["Base crédito CSLL",367,380,"N",2],["Valor do Frete (Nota entrada e Saída)",381,394,"N",2],["Valor do Seguro",395,408,"N",2],["Valor de abatimento não tributável e não comercial",409,422,"N",2],["Valor redução da base de cálculo",423,436,"N",2],["Valor Serviços Não Tributados pelo ICMS",437,450,"N",2],["Valor Cobrado em Nome de Terceiros",451,464,"N",2],["Código de classe de consumo",465,466,"N",0],["Contador Redução Z (Cupom Fiscal)",467,472,"N",0],["Código ECF (Cupom Fiscal)",473,475,"A",0],["Modelo do equipamento (Cupom Fiscal)",476,505,"A",0],["Alíquota Efetiva do Totalizador (Cupom Fiscal)",506,511,"N",2],["Valor Total Inicial (Cupom Fiscal)",512,525,"N",2],["Valor Total Final (Cupom Fiscal)",526,539,"N",2],["Valor de venda Bruta (Cupom Fiscal)",540,553,"N",2],["Contador de reinício (Cupom Fiscal)",554,559,"N",0],["Zeros",560,561,"N",0],["Número do totalizador (Cupom Fiscal)",562,563,"N",0],["Valor de Cancelamento do ISSQN (Cupom Fiscal)",564,577,"N",2],["Valor de Cancelamento do ICMS (Cupom Fiscal)",578,591,"N",2],["Valor de Desconto do ISSQN (Cupom Fiscal)",592,605,"N",2],["Valor de Desconto do ICMS (Cupom Fiscal)",606,619,"N",2],["Valor de Acréscimo do ISSQN (Cupom Fiscal)",620,633,"N",2],["Valor de Acréscimo do ICMS (Cupom Fiscal)",634,647,"N",2],["Valor Total Cancelamento (Cupom Fiscal)",648,661,"N",2],["Valor Total Descontos (Cupom fiscal)",662,675,"N",2],["Valor ISSQN (Cupom Fiscal)",676,689,"N",2],["Valor de operações não fiscais (Cupom Fiscal)",690,703,"N",2],["Valor de desconto - Operações Não Fiscais (Cupom Fiscal)",704,717,"N",2],["Valor de Acréscimo - Operações Não Fiscais (Cupom Fiscal)",718,731,"N",2],["Valor de Cancelamento - Operações Não Fiscais (Cupom Fiscal)",732,745,"N",2],["Valor de Imposto sobre Operações Financeiras – IOF(Cupom Fiscal)",746,759,"N",2],["Descrição da situação tributária (Cupom Fiscal)",760,799,"A",0],["Status ICMS Antecipado (PE)",800,800,"A",0],["Status ICMS na Fonte (PE)",801,801,"A",0],["Status ICMS Valor Recolhido (PE)",802,802,"A",0],["Valor da Parcela Reduzida (GO)",803,816,"N",2],["Valor da Parcela Não Tributada (GO)",817,830,"N",2],["Número do caixa (DIEF CE)",831,834,"N",0],["Código operação Doc. Fiscal (DIEF CE)",835,836,"N",0],["Código situação Doc. Fiscal (DIEF CE)",837,838,"N",0],["Código condição participante (DIEF CE)",839,840,"N",0],["Código motivo Referência Doc. Fiscal (DIEF CE)",841,842,"N",0],["Código número Segurança (DIEF CE)",843,844,"N",0],["Código município (DIEF CE)",845,849,"N",0],["Descrição Município (DIEF CE)",850,899,"A",0],["UF Município (DIEF CE)",900,901,"A",0],["Subsérie da Nota (DIEF CE)",902,904,"A",0],["Número Dispositivo Segurança (DIEF CE)",905,914,"A",0],["Série Formulário (DIEF CE)",915,917,"A",0],["Subsérie Formulário (DIEF CE)",918,920,"A",0],["Número Inicial Formulário (DIEF CE)",921,930,"A",0],["Número Final Formulário (DIEF CE)",931,940,"A",0],["Valor Desconto Global (DIEF CE)",941,954,"N",2],["Valor Antecipado (DIEF CE)",955,968,"N",2],["ICMS Antecipado (DIEF CE)",969,982,"N",2],["Valor Líquido do Frete",983,996,"N",2],["Valores de SEC/CAT",997,1010,"N",2],["Valor de Despacho",1011,1024,"N",2],["Valor de Pedágio",1025,1038,"N",2],["Outros Valores",1039,1052,"N",2],["Tipo do Ajuste de ICMS",1053,1053,"A",0],["Tipo do Ajuste de IPI",1054,1054,"A",0],["Número de Série de Fabricação do ECF (Cupom Fiscal)",1055,1074,"A",0],["Número do dispositivo de Segurança Final (DIEF CE)",1075,1084,"A",0],["Valor de St interna já recolhido RJ",1085,1098,"N",2],["COO Redução Z",1099,1104,"N",0],["Valor do FCP da UF Destino sobre o DIFAL",1105,1118,"N",2],["Valor do DIFAL da UF Destino",1119,1132,"N",2],["Valor do DIFAL da UF Origem",1133,1146,"N",2],["Base de Cálculo do FCP",1147,1160,"N",2],["Valor do FCP",1161,1174,"N",2],["Valor Antecipação Parcial",1175,1188,"N",2],["Base PIS Ret",1189,1203,"N",2],["Alíquota PIS Ret",1204,1208,"N",2],["Valor PIS Ret",1209,1223,"N",2],["Base COFINS Ret",1224,1238,"N",2],["Alíquota COFINS Ret",1239,1243,"N",2],["Valor COFINS Ret",1244,1258,"N",2],["Base CSLL Ret",1259,1273,"N",2],["Alíquota CSLL Ret",1274,1278,"N",2],["Valor CSLL Ret",1279,1293,"N",2],["Base IRRF",1294,1308,"N",2],["Alíquota IRRF",1309,1313,"N",2],["Valor IRRF",1314,1328,"N",2]],"003":[["Tipo do registro",1,3,"N",0],["Código ou CNPJ",4,19,"A",0],["Nome",20,59,"A",0],["Endereço",60,99,"A",0],["Bairro",100,114,"A",0],["Cidade",115,129,"A",0],["CEP",130,137,"N",0],["UF",138,139,"A",0],["Telefone",140,151,"A",0],["CNPJ/CPF",152,165,"N",0],["Inscrição Estadual",166,181,"A",0],["Conta (código no plano de contas)",182,191,"A",0],["Código do País",192,196,"N",0],["Inscrição Suframa",197,210,"N",0],["Código do município IBGE",211,217,"N",0],["Não contribuinte de ICMS",218,218,"A",0]],"010":[["Tipo do registro",1,3,"N",0],["Classificação fiscal - NBM/SH",4,23,"A",0],["Código do Produto",24,32,"N",0],["Descrição do produto",33,85,"A",0],["Descrição complementar do produto",86,105,"A",0],["Código Específico",106,119,"A",0],["Código EAN",120,133,"A",0],["Tipo do produto",134,135,"N",0],["Unidade (KG,TN, M2,M3,etc.)",136,138,"A",0],["Descrição da unidade",139,168,"A",0],["Unidade de estoque(KG,TN, M2,M3,etc.)",169,171,"A",0],["Descrição da unidade de estoque",172,201,"A",0],["Fator de conversão",202,219,"N",6],["Código gênero do produto",220,221,"N",0],["Descrição do gênero do produto",222,321,"A",0],["Quantidade",322,334,"N",3],["Valor Bruto",335,348,"N",2],["Valor do IPI",349,362,"N",2],["Código situação tributária ICMS (CST)",363,365,"N",0],["Código situação tributária IPI(CST)",366,367,"N",0],["Código situação tributária COFINS(CST)",368,369,"N",0],["Código situação tributária PIS(CST)",370,371,"N",0],["Produto com selo de IPI",372,372,"A",0],["Código do Selo de Controle do IPI",373,378,"A",0],["Quantidade de selo aplicada",379,390,"N",0],["Base de Cálculo do ICMS Próprio",391,404,"N",2],["Base de Cálculo do ICMS Subst. Tributaria/ Base de ICMS Agregação (DIEF CE)",405,418,"N",2],["Alíquota de MVA",419,423,"N",2],["Alíquota de substituição tributária",424,428,"N",2],["Valor ICMS substituição tributária",429,442,"N",2],["Substituição Tributária Interna",443,443,"A",0],["Valor de desconto",444,457,"N",2],["Valor de despesas acessórias",458,471,"N",2],["Alíquota Interna de ICMS do produto",472,476,"N",2],["Número Ordem Doc. Fiscal (COO)",477,482,"N",0],["Capacidade Volumétrica",483,487,"N",0],["Valor do serviço",488,501,"N",2],["Valor outros",502,515,"N",2],["Movimentação Física",516,516,"A",0],["Veiculo novo",517,517,"A",0],["Tipo de operação",518,518,"A",0],["Número do Chassi",519,535,"A",0],["Código ou CNPJ da concessionária",536,551,"A",0],["Base crédito PIS",552,565,"N",2],["Base crédito COFINS",566,579,"N",2],["Código PRODEPE/FUNCRESE(PE)",580,582,"N",0],["Valor ICMS Próprio (DIEF CE)",583,596,"N",2],["Valor ICMS Agregação (DIEF CE)",597,610,"N",2],["Valor IPI Isentas (DIEF CE)",611,624,"N",2],["Valor IPI Outros (DIEF CE)",625,638,"N",2],["Qtd na Unidade Padrão (DIEF CE)",639,651,"N",3],["Valor Unitário na Unidade (DIEF CE)",652,665,"N",2],["Valor Unitário Bruto (DIEF CE)",666,679,"N",2],["Tipo de ICMS Agregação (DIEF CE)",680,681,"N",0],["Código do Valor Fiscal de ICMS (DIEF CE)",682,683,"N",0],["Código do Valor Fiscal de IPI (DIEF CE)",684,685,"N",0],["Base de IPI (DIEF CE)",686,699,"N",2],["Código Contábil do Produto (DIEF CE)",700,714,"A",0],["Descrição Contábil do Produto (DIEF CE)",715,764,"A",0],["Código ANP",765,773,"N",0],["Código Anterior do Item",774,783,"N",0],["Produto Cancelado",784,784,"A",0],["Placa do Veículo",785,791,"A",0],["UF do Veículo",792,793,"A",0],["Município de origem do serviço",794,800,"A",0],["Município de destino do serviço",801,807,"A",0],["Código Especifico Anterior",808,821,"A",0],["Valor Unitário do Item",822,835,"N",2],["Unidade (KG,TN, M2,M3,etc.)",836,841,"A",0],["Unidade de estoque(KG,TN, M2,M3,etc.)",842,847,"A",0],["Base de PIS",848,861,"N",2],["Alíquota PIS",862,866,"N",2],["Valor de PIS",867,880,"N",2],["Base de COFINS",881,894,"N",2],["Alíquota COFINS",895,899,"N",2],["Valor COFINS",900,913,"N",2],["Identificador da Tabela de Unidade de Medida",914,915,"A",0],["Identificador da tabela de grupo",916,917,"A",0],["Marca Comercial",918,967,"A",0],["Unidade de Medida",968,973,"A",0],["Descrição da unidade de medida",974,1003,"A",0],["Fator de Conversão",1004,1021,"N",6],["Data Cód. Anterior",1022,1029,"N",0],["Código Específico",1030,1089,"A",0],["Código Específico Anterior",1090,1149,"A",0],["Valor Frete do produto",1150,1163,"N",2],["Base do Diferencial",1164,1177,"N",2],["Alíquota do Diferencial",1178,1183,"N",2],["Valor do Diferencial",1184,1197,"N",2],["Valor Substituição tributária não aproveitada",1198,1209,"N",0],["Alíquota diferenciada de IRPJ para combustível",1210,1210,"A",0],["Natureza da Receita PIS/COFINS CST 04",1211,1213,"N",0],["Natureza da Receita PIS/COFINS CST 05",1214,1216,"N",0],["Natureza da Receita PIS/COFINS CST 06",1217,1219,"N",0],["Natureza da Receita PIS/COFINS CST 07",1220,1222,"N",0],["Natureza da Receita PIS/COFINS CST 08",1223,1225,"N",0],["Natureza da Receita PIS/COFINS CST 09",1226,1228,"N",0],["Valor ICMS",1229,1242,"N",0],["Imposto de Importação",1243,1254,"N",0],["Valor de base do DIFAL da UF Destino",1255,1268,"N",2],["Alíquota FCP da UF Destino",1269,1274,"N",2],["Alíquota ICMS da UF Destino",1275,1280,"N",2],["Alíquota ICMS interestadual",1281,1286,"N",2],["Valor do FCP da UF Destino sobre o DIFAL",1287,1300,"N",2],["Valor do DIFAL da UF Destino",1301,1314,"N",2],["Valor do DIFAL da UF Origem",1315,1328,"N",2],["Código CEST",1329,1335,"N",0],["Valor Seguro",1336,1349,"N",2],["Número de ordem do item",1350,1354,"N",0],["Tipo Receita (SPED)",1355,1355,"N",0],["Cód. Classificação (SPED)",1356,1359,"N",0],["Cód. ou CNPJ do Parcipante (SPED)",1360,1375,"N",0],["Valor de abatimento não tributável e não comercial",1376,1389,"N",0],["Código de Benefício Fiscal",1390,1404,"A",0],["ICMS diferido",1405,1418,"N",2],["Base de Cálculo do FCP",1419,1432,"N",2],["Alíquota FCP",1433,1438,"N",2],["Valor do FCP",1439,1452,"N",2],["Código EAN do Fator de conversão",1453,1466,"A",0],["Valor de base ICMS ST Retido",1467,1480,"N",2],["Alíquota de ICMS ST Retido",1481,1485,"N",2],["Valor ICMS ST Substituto",1486,1499,"N",2],["Valor ICMS ST Retido",1500,1513,"N",2],["Valor de base FCP ST Retido",1514,1527,"N",2],["Alíquota de ST FCP Retido",1528,1532,"N",2],["Valor de ST FCP Retido",1533,1546,"N",2],["Percentual da Redução de Base do ICMS Efetivo",1547,1560,"N",2],["Valor de Base ICMS Efetivo",1561,1574,"N",2],["Alíquota de ICMS Efetivo",1575,1579,"N",2],["Valor de ICMS Efetivo",1580,1593,"N",2],["Percentual da Redução de base do ICMS",1594,1598,"N",2],["Percentual da Redução de base do ICMS ST",1599,1603,"N",2],["Base de cálculo do ICMS",1604,1618,"N",4],["Alíquota adRem",1619,1625,"N",4],["Valor do ICMS",1626,1640,"N",2],["Base sujeita a retenção",1641,1655,"N",4],["Alíquota com retenção",1656,1662,"N",4],["ICMS com retenção",1663,1677,"N",2],["ICMS da operação",1678,1692,"N",2],["Percentual diferimento",1693,1699,"N",4],["ICMS diferido",1700,1714,"N",2],["Base do ICMS retido",1715,1729,"N",4],["Alíquota adRem Ret",1730,1736,"N",4],["ICMS retido",1737,1751,"N",2],["Classificação energia elétrica",1752,1758,"N",0],["Indicador sem CST de ICMS",1759,1759,"N",0],["Devolução do valor item",1760,1760,"A",0],["PIS Retido",1761,1775,"N",2],["COFINS Retido",1776,1790,"N",2],["CSLL Retido",1791,1805,"N",2],["Base IRRF",1806,1820,"N",2],["IRRF Retido",1821,1835,"N",2],["Valor do ICMS da operação",1836,1850,"N",0],["Alíquota de diferimento ICMS",1851,1857,"N",0],["Alíquota de diferimento FCP",1858,1864,"N",0],["Valor do FCP diferido",1865,1879,"N",0],["Valor do FCP efetivo",1880,1894,"N",0],["Quantidade faturada à temperatura ambiente",1895,1906,"N",0],["Sigla da UF de consumo",1907,1908,"A",0],["Percentual de mistura do Biodiesel (B100) no Óleo Diesel B",1909,1914,"N",0]]};
+const ascii=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ').toUpperCase();
+const ddmmaa=s=>s&&s.length>=10?s.slice(8,10)+s.slice(5,7)+s.slice(2,4):'';
+const docPart=(v,len)=>{const d=dig(v);return d.length===11?'CIC'+d.padStart(len-3,'0'):(d||ascii(v))};
+const IDX={};for(const k in ALT){IDX[k]={};ALT[k].forEach((f,i)=>{if(!(f[0] in IDX[k]))IDX[k][f[0]]=i})}
+function linha(reg,vals){
+ const sp=ALT[reg];const out=sp.map(([,de,ate,t])=>(t==='N'?'0':' ').repeat(ate-de+1));const usados=[];
+ out[0]=reg;
+ for(const [nm,v] of Object.entries(vals)){const i=nm[0]==='@'?sp.findIndex(f=>f[1]===+nm.slice(1)):IDX[reg][nm];if(i==null)throw new Error(`Campo ${nm} não existe no registro ${reg}`);
+  if(v===''||v==null)continue;const[,de,ate,t,dec]=sp[i];const len=ate-de+1;let s;
+  if(t==='N'){s=typeof v==='number'?String(Math.round(Math.abs(v)*10**dec)):dig(v);s=s.slice(-len).padStart(len,'0')}
+  else s=ascii(v).slice(0,len).padEnd(len,' ');
+  out[i]=s;usados.push([nm,de,ate,s.trim()])}
+ return{txt:out.join(''),usados};
+}
+const TIPO_PROD={COM:'00',IND:'04',SER:'09',CON:'00',TRA:'09',AGR:'04'};
+function notasAlterdata(f,c,cod,seq0){
+ const L=[],conf=[];let seq=seq0;
+ const add=(r,v)=>{const x=linha(r,v);L.push(x.txt);if(conf.length<4&&!conf.some(y=>y.r===r))conf.push({r,usados:x.usados})};
+ const saida=(nt)=>nt.tpNF?nt.tpNF==='1':nt.oper==='1';
+ const UFS={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+ const p003=p=>({'Código ou CNPJ':docPart(p.doc,16),'Nome':p.nome,'Endereço':p.end,'Bairro':p.bairro,'Cidade':p.cidade,'CEP':p.cep,'UF':p.uf||UFS[String(p.cmun||'').slice(0,2)]||'','Telefone':p.fone,'CNPJ/CPF':dig(p.doc),'Inscrição Estadual':p.ie,'Código do País':p.pais,'Código do município IBGE':p.cmun,'Não contribuinte de ICMS':p.naoContrib?'S':'N'});
+ const cab=(nt,cfop,cst)=>({'Código da Empresa':cod,'Espécie NF':nt.mod==='65'?'NFCE':'NFE','Serie NF':nt.serie,'Número NF':nt.num,'Data de Emissão':ddmmaa(nt.data),'Data de Entrada/Saída':ddmmaa(nt.dataES),'Tipo da Nota':saida(nt)?'S':'E','Registro Sequencial para cada NF':seq,
+  'Código Fiscal (CFOP)':cfop,'Código de situação tributária (CST) ICMS':cst,'Código ou CNPJ do (Fornecedor / Cliente)':docPart((nt.part&&nt.part.doc)||nt.partInfo?.doc,16),'Chave de Acesso (Nota fiscal eletrônica)':nt.chave,'Código da Natureza da operação':cfop,'Descrição da Natureza da Operação':nt.natOp||('CFOP '+cfop),
+  'Emissão Própria':saida(nt)||nt.emit==='0'?'S':'N','Código de Situação do Documento no SPED':nt.sit||'00','Descrição da situação no SPED':({'00':'REGULAR','02':'CANCELADO','04':'NF-E DENEGADA'})[nt.sit||'00']||'REGULAR','Tipo de Pagamento':'00','Código de Modelo Fiscal':nt.mod||'55','Tipo de documento':'88','Emissão própria da Fatura':'S',
+  'Consumidor Final':nt.indFinal==='1'?'S':nt.indFinal==='0'?'N':'','Indicador de presença':nt.indPres,'Finalidade':nt.fin});
+ const val=(v)=>{const isent=v.isenta?v.vl:0;const outras=v.icms>0?Math.max(0,v.vl-v.bc):(v.isenta?0:v.vl);
+  return{'Valor Contábil':v.vl,'Valor ICMS Base':v.bc,'ICMS Alíquota':v.aliq,'Valor ICMS':v.icms,'Valor ICMS Isentas':isent,'Valor ICMS Outras':outras,'Valor de Desconto':v.desc||0,'Valor de despesas acessórias':v.outro||0,'Valor IPI':v.ipi||0,'Base da Substituição tributária':v.bcst||0,'Valor da Substituição tributária':v.st||0,'Valor do Frete (Nota entrada e Saída)':v.frete||0,'Valor do Seguro':v.seg||0}};
+ const isentaCST=cst=>/^\d(40|41)$/.test(cst)||['103','300','400'].includes(cst);
+ for(const nt of (f.docs.length?f.docs:f.notas)){
+  seq++;
+  if(nt.itens){
+   const grupos={};nt.itens.forEach(i=>{(grupos[i.cfop+'|'+i.cst3]??=[]).push(i)});
+   for(const it of Object.values(grupos)){const s=k=>it.reduce((a,b)=>a+(b[k]||0),0);
+    const v={vl:s('vProd')-s('vDesc')+s('vFrete')+s('vSeg')+s('vOutro')+s('vIPI')+s('vST'),bc:s('vBC'),aliq:it[0].pICMS,icms:s('vICMS'),desc:s('vDesc'),outro:s('vOutro'),ipi:s('vIPI'),bcst:s('vBCST'),st:s('vST'),frete:s('vFrete'),seg:s('vSeg'),isenta:isentaCST(it[0].cst3)};
+    add('001',cab(nt,it[0].cfop,it[0].cst3));add('002',val(v));add('003',p003(nt.part));
+    it.forEach(i=>add('010',{'Classificação fiscal - NBM/SH':i.ncm,'Descrição do produto':i.desc,'Código Específico':i.cod,'Código EAN':i.ean,'Tipo do produto':TIPO_PROD[c.setor]||'99','Unidade (KG,TN, M2,M3,etc.)':i.un,'@836':i.un,'Quantidade':i.qtd,'Valor Bruto':i.vProd,'Valor do IPI':i.vIPI,
+     'Código situação tributária ICMS (CST)':i.cst3,'Código situação tributária IPI(CST)':i.cstIPI,'Código situação tributária COFINS(CST)':i.cstCOF,'Código situação tributária PIS(CST)':i.cstPIS,'Base de Cálculo do ICMS Próprio':i.vBC,'Valor de desconto':i.vDesc,'Valor de despesas acessórias':i.vOutro,'Alíquota Interna de ICMS do produto':i.pICMS,
+     'Movimentação Física':'S','Base de PIS':i.vBCPIS,'Alíquota PIS':i.pPIS,'Valor de PIS':i.vPIS,'Base de COFINS':i.vBCCOF,'Alíquota COFINS':i.pCOF,'Valor COFINS':i.vCOF,'Valor ICMS':i.vICMS,'Valor Frete do produto':i.vFrete,'Valor Seguro':i.vSeg}));
+   }
+  }else{
+   const gs=Object.values(nt.grupos);if(!gs.length)gs.push({cfop:'',cst:'',vl:nt.valor,bc:nt.vBC,icms:nt.vICMS,aliq:0,st:nt.vST,bcst:nt.vBCST,ipi:nt.vIPI});
+   gs.forEach((gq,ix)=>{const cst=(gq.cst||'').padStart(3,'0');
+    add('001',{...cab(nt,gq.cfop,gq.cst?cst:'')});
+    add('002',val({vl:gq.vl,bc:gq.bc,aliq:gq.aliq,icms:gq.icms,ipi:gq.ipi,bcst:gq.bcst,st:gq.st,desc:ix?0:nt.vDesc,frete:ix?0:nt.vFrete,seg:ix?0:nt.vSeg,outro:ix?0:nt.vOutro,isenta:isentaCST(cst)}));
+    add('003',p003(nt.partInfo||{}));});
+  }
+ }
+ return{L,conf,seq};
+}
+
 /* ---------- saída ---------- */
 function gerar(){
  const ok=S.files.filter(f=>!f.erro);if(!ok.length)return;
- const hoje=now.toLocaleDateString('pt-BR');const T=[],X=['<?xml version="1.0" encoding="UTF-8"?>',`<ribecont layout="v1" gerado="${esc(hoje)}">`];
- const novos=[];
+ const hoje=now.toLocaleDateString('pt-BR');const T=[],X=['<?xml version="1.0" encoding="UTF-8"?>',`<ribecont layout="alterdata-fiscal" gerado="${esc(hoje)}">`];
+ const novos=[],avisos=[];let conf=[],seq=0;
  for(const f of ok){
   let c=S.clientes.get(f.cnpj);
-  if(!c){const reg=f.regime==='NORMAL'?'LP':(f.regime||'SN');c={id:f.cnpj,cnpj:fmtCnpj(f.cnpj),nome:f.razao||'Sem nome',regime:reg,setor:f.setor||'SER',cnae:f.cnae||'',uf:f.uf||'',resp:'',origem:'arquivo',ultimo:'',novo:true,sug:{regime:reg,setor:f.setor||'SER',motivo:`Cliente novo. ${f.motivo} ${f.setorMotivo||''}`.trim(),de:'arquivo'}};}
+  if(!c){const reg=f.regime==='NORMAL'?'LP':(f.regime||'SN');c={id:f.cnpj,cnpj:fmtCnpj(f.cnpj),nome:f.razao||'Sem nome',regime:reg,setor:f.setor||'SER',cnae:f.cnae||'',uf:f.uf||'',resp:'',codAlt:'',origem:'arquivo',ultimo:'',novo:true,sug:{regime:reg,setor:f.setor||'SER',motivo:`Cliente novo. ${f.motivo} ${f.setorMotivo||''}`.trim(),de:'arquivo'}};}
   const k=cat(c),r=REG[c.regime],s=SET[c.setor];
-  const lines=[`|0000|RIBECONT|V1|${k}|${dig(c.cnpj)}|${c.nome}|${f.periodo||MES}|${f.tipo}|`,
-   `|0100|${r?.n||''}|${s?.n||''}|${c.cnae||''}|${c.uf||''}|`,
-   c.regime==='SN'?`|0110|SIMPLES|${s?.sn||''}|`:c.regime==='LP'?`|0110|PRESUMIDO|${s?.lp||''}|PIS 0,65|COFINS 3,00|`:c.regime==='LR'?`|0110|REAL|PIS 1,65|COFINS 7,60|NAO CUMULATIVO|`:c.regime==='MEI'?`|0110|MEI|DAS FIXO|`:`|0110|IMUNE|`];
-  if(f.docs.length)f.docs.forEach(d=>lines.push(`|1000|${d.num}|${d.data}|${d.valor.toFixed(2).replace('.',',')}|${d.cfop}|`));
-  else lines.push(`|1100|${f.ndoc}|${(f.total||0).toFixed(2).replace('.',',')}|${(f.cfops||[]).join(' ')}|`);
-  lines.push(`|9999|${lines.length+1}|`);T.push(...lines);
-  X.push(`  <cliente cnpj="${esc(dig(c.cnpj))}" categoria="${esc(k)}" regime="${esc(r?.n||'')}" setor="${esc(s?.n||'')}" periodo="${esc(f.periodo||MES)}" origem="${esc(f.tipo)}">`,`    <nome>${esc(c.nome)}</nome>`);
-  if(f.docs.length)f.docs.forEach(d=>X.push(`    <documento numero="${esc(d.num)}" data="${esc(d.data)}" valor="${d.valor.toFixed(2)}" cfop="${esc(d.cfop)}"/>`));
-  else X.push(`    <resumo documentos="${f.ndoc}" valor="${(f.total||0).toFixed(2)}" cfop="${esc((f.cfops||[]).join(' '))}"/>`);
+  const cod=dig(c.codAlt);if(!cod)avisos.push(`${c.nome}: falta o código da empresa no Alterdata (saiu 00000).`);
+  if(!f.docs.length&&!f.notas?.length)avisos.push(`${c.nome}: o arquivo não tem notas (C100) para levar.`);
+  if(f.notas?.length&&f.tipo.startsWith('EFD Contrib'))avisos.push(`${c.nome}: EFD Contribuições não traz a situação do ICMS por nota; o CST sai pelos itens (C170).`);
+  try{const a=notasAlterdata(f,c,cod,seq);seq=a.seq;T.push(...a.L);if(!conf.length)conf=a.conf}catch(e){avisos.push(`${c.nome}: ${e.message}`)}
+  X.push(`  <cliente cnpj="${esc(dig(c.cnpj))}" codigoAlterdata="${esc(cod)}" categoria="${esc(k)}" regime="${esc(r?.n||'')}" setor="${esc(s?.n||'')}" periodo="${esc(f.periodo||MES)}" origem="${esc(f.tipo)}">`,`    <nome>${esc(c.nome)}</nome>`);
+  if(f.docs.length)f.docs.forEach(d=>X.push(`    <documento numero="${esc(d.num)}" serie="${esc(d.serie)}" data="${esc(d.data)}" valor="${d.valor.toFixed(2)}" cfop="${esc(d.cfop)}" chave="${esc(d.chave)}"/>`));
+  else (f.notas||[]).forEach(d=>X.push(`    <documento numero="${esc(d.num)}" serie="${esc(d.serie)}" data="${esc(d.data)}" valor="${d.valor.toFixed(2)}" chave="${esc(d.chave)}"/>`));
   X.push('  </cliente>');
   novos.push({...c,ultimo:MES});
  }
  X.push('</ribecont>');
- S.out={txt:T.join('\r\n'),xml:X.join('\n')};
+ S.out={txt:T.join('\r\n')+'\r\n',xml:X.join('\n'),conf,avisos};
  lote(novos);render();
  $('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }
@@ -449,7 +519,7 @@ function rArquivos(){
   </div><div class="row" style="justify-content:flex-end"><span class="tag">${esc(c?cat(c):(f.regime==='NORMAL'?'LP':f.regime||'?')+'-'+(f.setor||'?'))}</span><button class="btn sm" data-rm="${i}">Tirar</button></div></div>`})()).join('');
  $('genRow').style.display=S.files.some(f=>!f.erro)?'flex':'none';
  $('out').style.display=S.out?'block':'none';
- if(S.out){$('outPre').textContent=S.out[S.oTab];document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===S.oTab))}
+ if(S.out){$('outPre').textContent=S.out[S.oTab];$('avisos').innerHTML=S.out.avisos.length?`<div class="sug" style="margin-top:12px"><p><b style="font-weight:500">Antes de importar</b></p>${S.out.avisos.map(a=>`<p class="sub" style="font-size:14px">${esc(a)}</p>`).join('')}</div>`:'';$('confWrap').hidden=S.oTab!=='txt';$('confTbl').innerHTML=`<thead><tr><th class="name">Registro</th><th>Campo</th><th>Posição</th><th>Valor</th></tr></thead><tbody>${S.out.conf.flatMap(c=>c.usados.map(([n,de,ate,v])=>`<tr><td class="name">${c.r}</td><td>${esc(n)}</td><td>${de}–${ate}</td><td><code>${esc(v)}</code></td></tr>`)).join('')}</tbody>`;document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===S.oTab))}
 }
 function rClientes(){
  const fs=['',...Object.keys(REG)];
@@ -467,9 +537,9 @@ function rCategorias(){
  $('cats').innerHTML=Object.entries(REG).map(([k,r])=>`<div class="mod cat"><div class="row" style="justify-content:space-between"><h3>${r.n}</h3><span class="n">${L.filter(c=>c.regime===k).length}</span></div><p class="sub" style="font-size:13px;margin-top:4px">${r.lei}</p><ul>${r.r.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+
  `<div class="mod cat"><h3>2026: reforma tributária</h3><p class="sub" style="font-size:13px;margin-top:4px">LC 214/2025 · a conferir</p><ul><li>CBS e IBS em teste, com destaque na nota (0,9% e 0,1%)</li><li>Não muda a categoria do cliente</li><li>Quando o layout do sistema pedir, entra uma linha nova no TXT</li></ul></div>`;
  $('setTbl').innerHTML=`<thead><tr><th class="name">Setor</th><th>Código</th><th>No Simples</th><th>No Presumido</th><th>Clientes</th></tr></thead><tbody>${Object.entries(SET).map(([k,s])=>`<tr><td class="name">${s.n}</td><td>${k}</td><td>${s.sn}</td><td>${s.lp}</td><td>${L.filter(c=>c.setor===k).length}</td></tr>`).join('')}</tbody>`;
- $('lay').innerHTML=`<thead><tr><th>Registro</th><th>O que tem</th></tr></thead><tbody>${[['0000','Abertura: categoria, CNPJ, nome, período e tipo do arquivo de origem'],['0100','Regime, setor, CNAE e UF'],['0110','Regra do regime: Anexo do Simples, margens do Presumido ou PIS/COFINS do Real'],['1000','Uma linha por nota: número, data, valor e CFOP (quando entra XML)'],['1100','Resumo do SPED: quantidade de documentos, valor e CFOP'],['9999','Fechamento com a quantidade de linhas']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody>`;
+ $('lay').innerHTML=`<thead><tr><th>Registro</th><th>O que tem</th><th>Tamanho da linha</th></tr></thead><tbody>${[['001','Nota: empresa, série, número, datas, entrada ou saída, CFOP, CST, participante, chave, natureza. Uma linha por CFOP e CST da nota'],['002','Valores: contábil, base e valor de ICMS, isentas, outras, IPI, ST, frete, seguro, desconto'],['003','Participante: CNPJ ou CPF, nome, endereço, cidade, UF, inscrição estadual, município IBGE'],['010','Itens (só quando entra XML): NCM, descrição, unidade, quantidade, valor, CST de ICMS, IPI, PIS e COFINS, e o tipo do produto pelo setor do cliente']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td><td>${ALT[a].at(-1)[2]}</td></tr>`).join('')}</tbody>`;
 }
-const COLS=[['CNPJ','14 números, com ou sem pontos'],['Razão social','Nome do cliente'],['Regime','MEI, Simples, Presumido, Real ou Imune'],['Setor','Comércio, Indústria, Serviços, Construção, Transporte ou Agro'],['CNAE','Atividade principal'],['UF','Estado'],['Responsável','Quem cuida do cliente'],['Categoria','Só leitura: ela calcula']];
+const COLS=[['CNPJ','14 números, com ou sem pontos'],['Razão social','Nome do cliente'],['Regime','MEI, Simples, Presumido, Real ou Imune'],['Setor','Comércio, Indústria, Serviços, Construção, Transporte ou Agro'],['CNAE','Atividade principal'],['UF','Estado'],['Responsável','Quem cuida do cliente'],['Código Alterdata','Código da empresa no Alterdata (até 5 números)'],['Categoria','Só leitura: ela calcula']];
 function rBase(){$('cols').innerHTML=`<thead><tr><th>Coluna</th><th>O que vai</th></tr></thead><tbody>${COLS.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody>`}
 
 const PERG=['Quais pacotes ainda tenho que fazer?','Quem pede conferência?','Quantos clientes tenho em cada regime?'];
@@ -497,7 +567,7 @@ addEventListener('hashchange',ir);
 /* ---------- cliente: diálogo ---------- */
 function abrir(id){
  editId=id;const c=id?S.clientes.get(id):{nome:'',cnpj:'',cnae:'',regime:'SN',setor:'COM',uf:'',resp:''};
- $('dT').textContent=id?c.nome:'Novo cliente';$('fNome').value=c.nome;$('fCnpj').value=c.cnpj;$('fCnae').value=c.cnae||'';$('fReg').value=c.regime;$('fSet').value=c.setor;$('fUf').value=c.uf||'';$('fResp').value=c.resp||'';
+ $('dT').textContent=id?c.nome:'Novo cliente';$('fNome').value=c.nome;$('fCnpj').value=c.cnpj;$('fCnae').value=c.cnae||'';$('fReg').value=c.regime;$('fSet').value=c.setor;$('fUf').value=c.uf||'';$('fResp').value=c.resp||'';$('fCod').value=c.codAlt||'';
  $('dDel').hidden=!id;$('dAi').hidden=!sample;dSug(c.sug);$('dlg').showModal();}
 function dSug(s){$('dSug').innerHTML=s?`<div class="sug ${s.de==='ia'?'ai':''}"><p><b style="font-weight:500">${s.de==='ia'?'A IA sugere':'Ela sugere'} ${esc(s.regime)}-${esc(s.setor)}</b>${s.conf?` · confiança ${esc(s.conf)}`:''}</p><p class="sub" style="font-size:14px">${esc(s.motivo)}</p><div class="row"><button type="button" class="link" id="sOk">Usar a sugestão ›</button><button type="button" class="link" id="sNo">Descartar</button></div></div>`:'';
  if(s){$('sOk').onclick=()=>{$('fReg').value=s.regime;$('fSet').value=s.setor;$('dSug').dataset.used='1';toast('Sugestão aplicada. Salve para valer.')};$('sNo').onclick=()=>{$('dSug').innerHTML='';$('dSug').dataset.drop='1'}}}
@@ -505,7 +575,7 @@ $('dX').onclick=()=>$('dlg').close();
 $('dForm').addEventListener('submit',e=>{e.preventDefault();
  const id=dig($('fCnpj').value);if(id.length!==14&&id.length!==11){toast('CNPJ precisa de 14 números');return}
  const old=editId?S.clientes.get(editId):null;
- const c={...(old||{}),id,cnpj:fmtCnpj(id),nome:$('fNome').value.trim(),cnae:$('fCnae').value.trim(),regime:$('fReg').value,setor:$('fSet').value,uf:$('fUf').value.trim().toUpperCase(),resp:$('fResp').value.trim(),ultimo:old?.ultimo||''};
+ const c={...(old||{}),id,cnpj:fmtCnpj(id),nome:$('fNome').value.trim(),cnae:$('fCnae').value.trim(),regime:$('fReg').value,setor:$('fSet').value,uf:$('fUf').value.trim().toUpperCase(),resp:$('fResp').value.trim(),codAlt:dig($('fCod').value).slice(0,5),ultimo:old?.ultimo||''};
  const mudou=!old||old.regime!==c.regime||old.setor!==c.setor;
  if(mudou)c.origem=$('dSug').dataset.used&&old?.sug?.de==='ia'?'ia':'manual';
  if(mudou||$('dSug').dataset.drop||$('dSug').dataset.used)c.sug=null;c.novo=false;
@@ -550,21 +620,25 @@ $('gen').onclick=gerar;$('clr').onclick=()=>{S.files=[];S.out=null;render()};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(S.out[S.oTab]);toast('Copiado')}catch{toast('Não deu para copiar. Selecione o texto e copie.')}};
 async function baixar(filename,data){if(!downloads){toast('Baixar não está liberado aqui. Use Copiar.');return}
  try{await downloads.save({filename,data});}catch(e){toast(e?.code==='declined'||e?.name==='AbortError'?'Download cancelado':'Não deu para baixar agora')}}
-$('dl').onclick=()=>{const t=S.oTab;baixar(`ribecont-${MES}.${t}`,new Blob([S.out[t]],{type:t==='xml'?'application/xml':'text/plain'}))};
+$('dl').onclick=()=>{const t=S.oTab;baixar(t==='txt'?`alterdata-fiscal-${MES}.txt`:`ribecont-${MES}.xml`,new Blob([S.out[t]],{type:t==='xml'?'application/xml':'text/plain'}))};
 
 /* exemplos de arquivo */
-$('exXml').onclick=()=>{const x=`<?xml version="1.0" encoding="UTF-8"?><nfeProc><NFe><infNFe Id="NFe35261212345678000113550010000001101000001107"><ide><nNF>110</nNF><dhEmi>${MES}-05T10:00:00-03:00</dhEmi></ide><emit><CNPJ>12345678000113</CNPJ><xNome>Café Esquina Ltda</xNome><enderEmit><UF>SP</UF></enderEmit><CNAE>5611201</CNAE><CRT>1</CRT></emit><det nItem="1"><prod><CFOP>5102</CFOP></prod></det><det nItem="2"><prod><CFOP>5405</CFOP></prod></det><total><ICMSTot><vNF>1280.00</vNF></ICMSTot></total></infNFe></NFe></nfeProc>`;
+$('exXml').onclick=()=>{const x=`<?xml version="1.0" encoding="UTF-8"?><nfeProc><NFe><infNFe Id="NFe35261212345678000113550010000001101000001107" versao="4.00"><ide><natOp>VENDA DE MERCADORIA</natOp><mod>55</mod><serie>1</serie><nNF>110</nNF><dhEmi>${MES}-05T10:00:00-03:00</dhEmi><dhSaiEnt>${MES}-05T10:30:00-03:00</dhSaiEnt><tpNF>1</tpNF><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres></ide><emit><CNPJ>12345678000113</CNPJ><xNome>Café Esquina Ltda</xNome><enderEmit><xMun>São Paulo</xMun><UF>SP</UF></enderEmit><CNAE>5611201</CNAE><CRT>1</CRT></emit><dest><CNPJ>98765432000155</CNPJ><xNome>Padaria Pão Bom Ltda</xNome><enderDest><xLgr>Rua das Flores</xLgr><nro>45</nro><xBairro>Centro</xBairro><cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>01010000</CEP><cPais>1058</cPais></enderDest><indIEDest>1</indIEDest><IE>111222333444</IE></dest><det nItem="1"><prod><cProd>CAF01</cProd><cEAN>SEM GTIN</cEAN><xProd>Café torrado em grãos 1 kg</xProd><NCM>09012100</NCM><CFOP>5102</CFOP><uCom>KG</uCom><qCom>20.0000</qCom><vProd>1000.00</vProd></prod><imposto><ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS><PIS><PISOutr><CST>99</CST><vBC>0</vBC><pPIS>0</pPIS><vPIS>0</vPIS></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST><vBC>0</vBC><pCOFINS>0</pCOFINS><vCOFINS>0</vCOFINS></COFINSOutr></COFINS></imposto></det><det nItem="2"><prod><cProd>ACU05</cProd><cEAN>7891234567895</cEAN><xProd>Açúcar refinado 5 kg</xProd><NCM>17019900</NCM><CFOP>5405</CFOP><uCom>UN</uCom><qCom>10.0000</qCom><vProd>280.00</vProd></prod><imposto><ICMS><ICMSSN500><orig>0</orig><CSOSN>500</CSOSN></ICMSSN500></ICMS><PIS><PISOutr><CST>99</CST></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST></COFINSOutr></COFINS></imposto></det><total><ICMSTot><vBC>0</vBC><vICMS>0</vICMS><vProd>1280.00</vProd><vNF>1280.00</vNF></ICMSTot></total></infNFe></NFe></nfeProc>`;
  receber([new File([x],'exemplo-nfe-cafe-esquina.xml')]);toast('NF-e de exemplo: um cliente novo, o Café Esquina')};
 $('exSped').onclick=()=>{const p=MES.replace('-','');const ini=`01${p.slice(4)}${p.slice(0,4)}`,fim=`28${p.slice(4)}${p.slice(0,4)}`;
- const s=[`|0000|006|0|||${ini}|${fim}|METALURGICA ACO FINO LTDA|12345678000107|SP|3550308||00|0|`,`|0001|0|`,`|0110|2|1|1||`,`|C001|0|`,`|C100|1|0|P01|55|00|1|4521|35261212345678000107550010000045211000045210|${ini}|${ini}|18450,00|`,`|C100|1|0|P02|55|00|1|4522|35261212345678000107550010000045221000045220|${ini}|${ini}|7320,50|`,`|C170|1|PECA-01|PECA USINADA|10|UN|18450,00|0|0|000|5101|`,`|M200|0|`,`|9999|9|`].join('\r\n');
+ const s=[`|0000|006|0|||${ini}|${fim}|METALURGICA ACO FINO LTDA|12345678000107|SP|3550308||00|0|`,`|0001|0|`,`|0110|2|1|1||`,
+ `|0150|P01|AUTO PECAS RODA LTDA|1058|11222333000144||555666777888|3550308||AV BRASIL|900||JARDIM|`,
+ `|C001|0|`,`|C100|1|0|P01|55|00|1|4521|35261212345678000107550010000045211000045210|${ini}|${ini}|18450,00|0|0|0|18450,00|9|0|0|0|18450,00|3321,00|0|0|0|0|0|`,
+ `|C170|1|PECA-01|PECA USINADA|10|UN|18450,00|0|0|000|5101|01|18450,00|18,00|3321,00|`,
+ `|C190|000|5101|18,00|18450,00|18450,00|3321,00|0|0|0|0||`,`|M200|0|`,`|9999|10|`].join('\r\n');
  receber([new File([s],'exemplo-efd-contribuicoes-aco-fino.txt')]);toast('SPED de exemplo da Metalúrgica Aço Fino')};
 
 /* Excel */
 const RMAP={mei:'MEI',simples:'SN','simples nacional':'SN',sn:'SN',presumido:'LP','lucro presumido':'LP',lp:'LP',real:'LR','lucro real':'LR',lr:'LR',imune:'IMU',isenta:'IMU','imune ou isenta':'IMU',imu:'IMU'};
 const SMAP={comercio:'COM',com:'COM',industria:'IND',ind:'IND',servicos:'SER',servico:'SER',ser:'SER',construcao:'CON',con:'CON',transporte:'TRA',tra:'TRA',agro:'AGR',agronegocio:'AGR',agr:'AGR'};
 $('xOut').onclick=()=>{if(!window.XLSX){toast('O leitor de Excel não carregou. Recarregue a página.');return}
- const rows=lista().map(c=>({'CNPJ':c.cnpj,'Razão social':c.nome,'Regime':REG[c.regime]?.k||c.regime,'Setor':SET[c.setor]?.n||c.setor,'CNAE':c.cnae,'UF':c.uf,'Responsável':c.resp,'Categoria':cat(c)}));
- const ws=XLSX.utils.json_to_sheet(rows.length?rows:[Object.fromEntries(COLS.map(([a])=>[a,'']))]);ws['!cols']=[{wch:20},{wch:34},{wch:12},{wch:12},{wch:12},{wch:5},{wch:14},{wch:10}];
+ const rows=lista().map(c=>({'CNPJ':c.cnpj,'Razão social':c.nome,'Regime':REG[c.regime]?.k||c.regime,'Setor':SET[c.setor]?.n||c.setor,'CNAE':c.cnae,'UF':c.uf,'Responsável':c.resp,'Código Alterdata':c.codAlt||'','Categoria':cat(c)}));
+ const ws=XLSX.utils.json_to_sheet(rows.length?rows:[Object.fromEntries(COLS.map(([a])=>[a,'']))]);ws['!cols']=[{wch:20},{wch:34},{wch:12},{wch:12},{wch:12},{wch:5},{wch:14},{wch:16},{wch:10}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clientes');
  baixar(`clientes-ribecont-${MES}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))};
 $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -576,10 +650,10 @@ $('xIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
   rows.forEach((r,i)=>{const id=dig(pick(r,'cnpj','cnpj/cpf','cpf'));if(id.length!==14&&id.length!==11){ig++;return}
    const rg=RMAP[norm(pick(r,'regime','regime tributario'))],st=SMAP[norm(pick(r,'setor'))];
    const old=S.clientes.get(id);
-   const c={...(old||{ultimo:'',origem:'excel'}),id,cnpj:fmtCnpj(id),nome:pick(r,'razao social','nome','cliente')||old?.nome||'Sem nome',cnae:pick(r,'cnae','cnae principal')||old?.cnae||'',uf:(pick(r,'uf','estado')||old?.uf||'').toUpperCase(),resp:pick(r,'responsavel')||old?.resp||'',regime:rg||old?.regime||'SN',setor:st||old?.setor||setorDoCnae(pick(r,'cnae'))||'SER'};
+   const c={...(old||{ultimo:'',origem:'excel'}),id,cnpj:fmtCnpj(id),nome:pick(r,'razao social','nome','cliente')||old?.nome||'Sem nome',cnae:pick(r,'cnae','cnae principal')||old?.cnae||'',uf:(pick(r,'uf','estado')||old?.uf||'').toUpperCase(),resp:pick(r,'responsavel')||old?.resp||'',codAlt:dig(pick(r,'codigo alterdata','cod alterdata','codigo da empresa'))||old?.codAlt||'',regime:rg||old?.regime||'SN',setor:st||old?.setor||setorDoCnae(pick(r,'cnae'))||'SER'};
    if(!rg&&!old)err.push(`Linha ${i+2}: regime vazio ou desconhecido, ficou Simples para conferir`);
    if(!old){c.origem='excel';nv++;muda.push(c)}
-   else if(['nome','cnae','uf','resp','regime','setor'].some(k=>(old[k]||'')!==(c[k]||''))){if(old.regime!==c.regime||old.setor!==c.setor){c.origem='excel';c.sug=null}up++;muda.push(c)}
+   else if(['nome','cnae','uf','resp','codAlt','regime','setor'].some(k=>(old[k]||'')!==(c[k]||''))){if(old.regime!==c.regime||old.setor!==c.setor){c.origem='excel';c.sug=null}up++;muda.push(c)}
   });
   await lote(muda);
   $('xRes').innerHTML=`<p><b style="font-weight:500">${up} atualizados, ${nv} novos</b>${ig?`, ${ig} linhas sem CNPJ ignoradas`:''}.</p>${err.length?`<p class="warn" style="font-size:14px">${err.slice(0,5).map(esc).join('<br>')}</p>`:''}`;
