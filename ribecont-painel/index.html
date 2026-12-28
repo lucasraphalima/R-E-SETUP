@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel fiscal Ribecont</title>
-<meta name="claude:search" content="Painel fiscal no estilo Sphera, com uma esfera de pontos que gira com o dedo para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, classifica cada cliente por regime tributário e setor, sugere correções e gera o TXT no layout fiscal do Alterdata e um XML de resumo. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
+<meta name="claude:search" content="Painel fiscal no estilo Sphera, com uma esfera de pontos que gira com o dedo para um escritório de contabilidade: importa SPED/EFD em TXT e notas em XML, confere cada nota com as regras do Alterdata e tributárias antes de importar, classifica cada cliente por regime tributário e setor, sugere correções e gera o TXT no layout fiscal do Alterdata e um XML de resumo. Tem base de clientes com importação e exportação de Excel, categorias com resumo das regras e uma prévia de conversa pelo WhatsApp. Tema preto com âmbar, versão clara em papel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap">
 <style>
@@ -181,7 +181,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <!-- ARQUIVOS -->
 <section class="view" id="v-arquivos" aria-labelledby="t-arq">
-  <div class="head"><div><h1 id="t-arq">Arquivos</h1><p class="sub">Entra SPED/EFD em TXT ou nota fiscal em XML. Ela lê, acha o cliente, confere a categoria e prepara o TXT no layout do Alterdata, pronto para importar.</p></div></div>
+  <div class="head"><div><h1 id="t-arq">Arquivos</h1><p class="sub">Entra SPED/EFD em TXT ou nota fiscal em XML. Assim que o arquivo chega, ela confere com as regras do Alterdata e as tributárias, e a IA revisa em seguida. O que tem erro fica de fora do TXT até corrigir.</p></div></div>
   <div class="mod">
     <div class="drop" id="drop">
       <h3>Solte os arquivos aqui</h3>
@@ -292,19 +292,21 @@ const cat=c=>`${c.regime||'?'}-${c.setor||'?'}`;
 const setorDoCnae=cnae=>{const d=parseInt(dig(cnae).slice(0,2),10);if(isNaN(d))return'';
  if(d<=3)return'AGR';if(d<=33)return'IND';if(d<=39)return'SER';if(d<=43)return'CON';if(d<=47)return'COM';if(d<=53)return'TRA';if(d===56)return'COM';return'SER'};
 
+const cnpjCom=b=>{const dv=(x,w)=>{let t=0;for(let i=0;i<x.length;i++)t+=+x[i]*w[i];const r=t%11;return r<2?0:11-r};const w1=[5,4,3,2,9,8,7,6,5,4,3,2];const d1=dv(b,w1);const d2=dv(b+d1,[6,...w1]);return b+d1+d2};
+const exCnpj=i=>fmtCnpj(cnpjCom('12345678'+String(i).padStart(4,'0')));
 const EXEMPLO=[
- ['12.345.678/0001-01','Mercado Sol','SN','COM','4711-3/02','SP','Carla'],
- ['12.345.678/0001-02','Padaria Pão Bom','SN','IND','1091-1/02','SP','Carla'],
- ['12.345.678/0001-03','Oficina Ponto Certo','SN','SER','4520-0/01','SP','Bruno'],
- ['12.345.678/0001-04','Construtora Base Forte','LP','CON','4120-4/00','MG','Bruno'],
- ['12.345.678/0001-05','Transportes Rota Sul','LP','TRA','4930-2/02','PR','Carla'],
- ['12.345.678/0001-06','Clínica Vida Plena','LP','SER','8630-5/03','SP','Diego'],
- ['12.345.678/0001-07','Metalúrgica Aço Fino','LR','IND','2599-3/99','SP','Diego'],
- ['12.345.678/0001-08','Distribuidora Grão Dourado','LR','COM','4632-0/01','GO','Diego'],
- ['12.345.678/0001-09','Fazenda Boa Safra','LP','AGR','0115-6/00','MT','Bruno'],
- ['12.345.678/0001-10','Ana Costa Design','MEI','SER','7410-2/02','SP','Carla'],
- ['12.345.678/0001-11','Loja Estilo Urbano','SN','COM','4781-4/00','SP','Bruno'],
- ['12.345.678/0001-12','Associação Bem Viver','IMU','SER','9430-8/00','SP','Diego']
+ [exCnpj(1),'Mercado Sol','SN','COM','4711-3/02','SP','Carla'],
+ [exCnpj(2),'Padaria Pão Bom','SN','IND','1091-1/02','SP','Carla'],
+ [exCnpj(3),'Oficina Ponto Certo','SN','SER','4520-0/01','SP','Bruno'],
+ [exCnpj(4),'Construtora Base Forte','LP','CON','4120-4/00','MG','Bruno'],
+ [exCnpj(5),'Transportes Rota Sul','LP','TRA','4930-2/02','PR','Carla'],
+ [exCnpj(6),'Clínica Vida Plena','LP','SER','8630-5/03','SP','Diego'],
+ [exCnpj(7),'Metalúrgica Aço Fino','LR','IND','2599-3/99','SP','Diego'],
+ [exCnpj(8),'Distribuidora Grão Dourado','LR','COM','4632-0/01','GO','Diego'],
+ [exCnpj(9),'Fazenda Boa Safra','LP','AGR','0115-6/00','MT','Bruno'],
+ [exCnpj(10),'Ana Costa Design','MEI','SER','7410-2/02','SP','Carla'],
+ [exCnpj(11),'Loja Estilo Urbano','SN','COM','4781-4/00','SP','Bruno'],
+ [exCnpj(12),'Associação Bem Viver','IMU','SER','9430-8/00','SP','Diego']
 ].map(([cnpj,nome,regime,setor,cnae,uf,resp],i)=>({id:dig(cnpj),cnpj,nome,regime,setor,cnae,uf,resp,codAlt:String(101+i).padStart(5,'0'),origem:'manual',ultimo:i%3===0?'':MES,exemplo:true,
  sug:nome==='Loja Estilo Urbano'?{regime:'LP',setor:'COM',motivo:'As 3 últimas notas saíram com CRT 3 (regime normal). Pode ter saído do Simples.',de:'arquivo'}:null}));
 
@@ -409,6 +411,7 @@ async function receber(arqs){
   res.forEach(f=>S.files.push(f.erro?f:casar(f)));
  }
  S.out=null;render();
+ for(const f of S.files.filter(x=>!x.erro&&!x.ia))await iaConferir(f);
 }
 
 /* ---------- Layout Fiscal Alterdata (largura fixa) ---------- */
@@ -463,9 +466,115 @@ function notasAlterdata(f,c,cod,seq0){
  return{L,conf,seq};
 }
 
+/* ---------- conferência: Alterdata + regras tributárias ---------- */
+const dvMod11=(s,pesos)=>{let t=0;for(let i=0;i<s.length;i++)t+=+s[i]*pesos[i];const r=t%11;return r<2?0:11-r};
+const cnpjOk=v=>{const d=dig(v);if(d.length!==14||/^(\d)\1+$/.test(d))return false;const p1=[5,4,3,2,9,8,7,6,5,4,3,2],p2=[6,...p1];return dvMod11(d.slice(0,12),p1)===+d[12]&&dvMod11(d.slice(0,13),p2)===+d[13]};
+const cpfOk=v=>{const d=dig(v);if(d.length!==11||/^(\d)\1+$/.test(d))return false;const f=n=>{let t=0;for(let i=0;i<n;i++)t+=+d[i]*(n+1-i);const r=(t*10)%11;return r===10?0:r};return f(9)===+d[9]&&f(10)===+d[10]};
+const docOk=v=>{const d=dig(v);return d.length===14?cnpjOk(d):d.length===11?cpfOk(d):false};
+const chaveDV=c43=>{let t=0,w=2;for(let i=c43.length-1;i>=0;i--){t+=+c43[i]*w;w=w===9?2:w+1}const r=t%11;return r<2?0:11-r};
+const chaveOk=c=>/^\d{44}$/.test(c)&&chaveDV(c.slice(0,43))===+c[43];
+const fazChave=(cuf,aamm,cnpj,mod,serie,num,cnf)=>{const b=`${cuf}${aamm}${cnpj}${mod}${String(serie).padStart(3,'0')}${String(num).padStart(9,'0')}1${String(cnf).padStart(8,'0')}`;return b+chaveDV(b)};
+const UFS={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+const CSOSN_SEM_ICMS=['102','103','300','400','500'];
+function conferir(f){
+ if(f.erro)return[];
+ const A=[];const add=(nivel,nota,msg,fix,acao)=>A.push({nivel,nota:String(nota||''),msg,fix,acao,de:'regra'});
+ const c=S.clientes.get(f.cnpj);
+ if(!cnpjOk(f.cnpj)&&!cpfOk(f.cnpj))add('erro','','O CNPJ do emitente não confere (dígito verificador).','Confira se o arquivo é mesmo deste cliente.');
+ if(!c)add('atencao','','Cliente novo: ainda não está na base.','Ao gerar, ele entra na base. Confira regime, setor e o código da empresa no Alterdata.');
+ else{
+  if(!dig(c.codAlt))add('erro','','Falta o código da empresa no Alterdata.','Abra o cliente e preencha o código (até 5 números). Sem ele o Alterdata não sabe em qual empresa lançar.','cli');
+  if(f.aviso)add('atencao','',f.aviso,'Confira a categoria no Painel, em "Ela achou algo".');
+ }
+ const reg=c?.regime||(f.regime==='NORMAL'?'LP':f.regime);const simples=reg==='SN'||reg==='MEI';
+ const chaves=S.files.flatMap(x=>(x.docs||[]).concat(x.notas||[]).map(n=>n.chave)).filter(Boolean);
+ const ufEmit=f.uf;
+ const nota=nt=>nt.num;
+ for(const nt of f.docs||[]){
+  const n=nota(nt);
+  if(!nt.chave)add('erro',n,'Nota sem chave de acesso.','Para NF-e (modelo 55) a chave é obrigatória no registro 001.');
+  else if(!chaveOk(nt.chave))add('erro',n,'A chave de acesso não confere (dígito verificador).','Baixe o XML de novo no portal da NF-e; o arquivo pode ter sido alterado.');
+  else{
+   if(nt.chave.slice(6,20)!==f.cnpj)add('erro',n,'O CNPJ dentro da chave é diferente do emitente.','O XML pode estar trocado. Confira a nota.');
+   if(+nt.chave.slice(25,34)!==+nt.num||+nt.chave.slice(22,25)!==+nt.serie)add('erro',n,'Número ou série da nota diferente do que está na chave.','Confira número e série no XML.');
+  }
+  if(nt.chave&&chaves.filter(x=>x===nt.chave).length>1)add('erro',n,'Esta nota apareceu mais de uma vez.','Tire o arquivo repetido para não lançar em dobro.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(nt.data))add('erro',n,'Data de emissão vazia ou inválida.','O Alterdata exige a data no formato DDMMAA.');
+  const said=nt.tpNF==='1';
+  const p=nt.part||{};
+  if(!p.doc)add('erro',n,'Nota sem CNPJ ou CPF do destinatário.','O participante é obrigatório no registro 001 e no 003.');
+  else if(dig(p.doc).length>=11&&!docOk(p.doc))add('erro',n,`CNPJ/CPF do destinatário não confere: ${fmtCnpj(p.doc)}.`,'Corrija o cadastro do cliente na nota.');
+  if((p.nome||'').length>40)add('atencao',n,'Nome do destinatário passa de 40 letras e vai ser cortado no Alterdata.','Sem problema para importar; confira se o nome cortado fica claro.');
+  if(p.cmun&&!/^\d{7}$/.test(p.cmun))add('erro',n,'Código do município (IBGE) do destinatário inválido.','Precisa ter 7 números.');
+  let soma=0;
+  for(const i of nt.itens){
+   const cf=i.cfop||'';const d1=cf[0];
+   soma+=i.vProd-i.vDesc+i.vFrete+i.vSeg+i.vOutro+i.vIPI+i.vST;
+   if(said&&!['5','6','7'].includes(d1))add('erro',n,`CFOP ${cf} é de entrada, mas a nota é de saída.`,'Saída usa CFOP começando com 5, 6 ou 7.');
+   if(!said&&nt.tpNF==='0'&&!['1','2','3'].includes(d1))add('erro',n,`CFOP ${cf} é de saída, mas a nota é de entrada.`,'Entrada usa CFOP começando com 1, 2 ou 3.');
+   if(p.uf&&ufEmit){if(d1==='5'&&p.uf!==ufEmit)add('erro',n,`CFOP ${cf} é para dentro do estado, mas o destinatário é de ${p.uf}.`,`Use o CFOP ${cf==='5405'?'6404':'6'+cf.slice(1)} (fora do estado).`);
+    if(d1==='6'&&p.uf===ufEmit)add('erro',n,`CFOP ${cf} é para fora do estado, mas o destinatário também é de ${p.uf}.`,`Use o CFOP ${'5'+cf.slice(1)}.`)}
+   if(!/^\d{8}$/.test(i.ncm||''))add('erro',n,`Item "${i.desc.slice(0,30)}" sem NCM de 8 números.`,'O NCM vai na classificação fiscal do registro 010.');
+   if((i.desc||'').length>53)add('atencao',n,'Descrição de item passa de 53 letras e vai ser cortada.','Sem problema para importar.');
+   if(simples&&!i.csosn)add('erro',n,`Cliente no ${REG[reg].n}, mas a nota usa CST ${i.cstN} de regime normal.`,'No Simples a nota usa CSOSN (101, 102, 500…). Confira o regime do cliente ou a nota.');
+   if(!simples&&reg&&i.csosn)add('erro',n,`Cliente no ${REG[reg]?.n}, mas a nota usa CSOSN ${i.csosn} do Simples.`,'Se o cliente saiu do Simples, troque a categoria; se não, a nota foi emitida errada.');
+   if(i.csosn&&CSOSN_SEM_ICMS.includes(i.csosn)&&i.vICMS>0)add('erro',n,`CSOSN ${i.csosn} não destaca ICMS, mas a nota tem ICMS de ${brl(i.vICMS)}.`,'Use CSOSN 101 (com crédito) ou zere o ICMS.');
+   const c2=i.cstN;
+   if(['00','10','20','70'].includes(c2)&&i.vICMS===0)add('erro',n,`CST ${c2} é tributado, mas o ICMS está zerado.`,'Confira base, alíquota e valor do ICMS.');
+   if(['40','41','50'].includes(c2)&&i.vICMS>0)add('erro',n,`CST ${c2} é isento/não tributado, mas tem ICMS de ${brl(i.vICMS)}.`,'Troque o CST ou zere o ICMS.');
+   if(i.vBC>0&&i.pICMS>0&&Math.abs(i.vBC*i.pICMS/100-i.vICMS)>0.05)add('erro',n,`ICMS não bate: base ${brl(i.vBC)} × ${i.pICMS}% dá ${brl(i.vBC*i.pICMS/100)}, a nota diz ${brl(i.vICMS)}.`,'Confira a conta do ICMS no item.');
+   if(d1==='6'&&i.pICMS>0&&![4,7,12].includes(+i.pICMS))add('atencao',n,`Alíquota interestadual de ${i.pICMS}%: o normal é 4%, 7% ou 12%.`,'Confira se a operação é mesmo para fora do estado.');
+   if(/[56]40[35]$/.test(cf)&&!(['500','201','202','203'].includes(i.csosn)||['10','30','60','70'].includes(c2)))add('atencao',n,`CFOP ${cf} é de substituição tributária, mas o item não tem CST/CSOSN de ST.`,'Para ST use CST 60 (normal) ou CSOSN 500 (Simples).');
+   if((i.csosn==='500'||c2==='60')&&!/[56]4\d\d$/.test(cf))add('atencao',n,`Item com ST (${i.csosn||c2}) usando CFOP ${cf} sem ST.`,'O normal é CFOP 5405 ou 6404 para revenda com ST.');
+   if(reg==='LP'&&i.pPIS>0&&(Math.abs(i.pPIS-0.65)>0.001||Math.abs(i.pCOF-3)>0.001))add('atencao',n,`PIS ${i.pPIS}% e COFINS ${i.pCOF}%: no Presumido o normal é 0,65% e 3%.`,'Confira o regime ou a nota.');
+   if(reg==='LR'&&i.pPIS>0&&(Math.abs(i.pPIS-1.65)>0.001||Math.abs(i.pCOF-7.6)>0.001))add('atencao',n,`PIS ${i.pPIS}% e COFINS ${i.pCOF}%: no Real o normal é 1,65% e 7,6%.`,'Confira se há regra especial (monofásico, alíquota zero).');
+   if(simples&&(i.vPIS>0||i.vCOF>0))add('atencao',n,'Cliente no Simples com PIS/COFINS destacado no item.','No Simples o PIS/COFINS vai no DAS; o normal é CST 49 ou 99 sem valor.');
+   if(c?.setor==='COM'&&/^[56]10[13]$/.test(cf))add('atencao',n,`CFOP ${cf} é venda de produção própria, mas o cliente está como comércio.`,'Confira o setor do cliente (talvez indústria).');
+  }
+  if(nt.valor&&Math.abs(soma-nt.valor)>0.05)add('erro',n,`A soma dos itens dá ${brl(soma)}, mas o total da nota é ${brl(nt.valor)}.`,'Confira descontos, frete, IPI e ST no XML.');
+ }
+ for(const nt of f.notas||[]){
+  const n=nota(nt);
+  if(nt.mod==='55'){if(!chaveOk(nt.chave||''))add('erro',n,'Chave de acesso ausente ou com dígito errado.','Confira o registro C100 do SPED.');
+   else if(chaves.filter(x=>x===nt.chave).length>1)add('erro',n,'Esta nota apareceu mais de uma vez.','Tire o arquivo repetido.')}
+  if(!nt.partInfo?.nome)add('erro',n,`Participante ${nt.part||'(vazio)'} não está no registro 0150 do SPED.`,'Sem ele o registro 003 sai vazio. Gere o SPED de novo com os participantes.');
+  else if(nt.partInfo.doc&&!docOk(nt.partInfo.doc))add('erro',n,`CNPJ/CPF do participante não confere: ${fmtCnpj(nt.partInfo.doc)}.`,'Corrija o cadastro do participante.');
+  const gs=Object.values(nt.grupos);
+  if(!gs.length)add('atencao',n,'Nota sem C190 nem C170: CFOP e CST vão vazios.','O Alterdata pede CFOP e CST no registro 001.');
+  for(const gq of gs){const d1=(gq.cfop||'')[0];
+   if(nt.oper==='1'&&!['5','6','7'].includes(d1))add('erro',n,`CFOP ${gq.cfop} é de entrada, mas a nota é de saída.`,'Saída usa CFOP 5, 6 ou 7.');
+   if(nt.oper==='0'&&!['1','2','3'].includes(d1))add('erro',n,`CFOP ${gq.cfop} é de saída, mas a nota é de entrada.`,'Entrada usa CFOP 1, 2 ou 3.');
+   if(gq.bc>0&&gq.aliq>0&&Math.abs(gq.bc*gq.aliq/100-gq.icms)>0.05)add('erro',n,`ICMS não bate: ${brl(gq.bc)} × ${gq.aliq}% ≠ ${brl(gq.icms)}.`,'Confira o C190.');
+   if(simples&&gq.cst&&!['101','102','103','201','202','203','300','400','500','900'].includes(gq.cst))add('erro',n,`Cliente no Simples com CST ${gq.cst} de regime normal.`,'Confira o regime do cliente.');
+  }
+  if(gs.length&&gs.every(g=>g.c190)){const s=gs.reduce((a,b)=>a+b.vl,0);if(Math.abs(s-nt.valor)>0.05)add('erro',n,`A soma do C190 dá ${brl(s)}, mas a nota é de ${brl(nt.valor)}.`,'Confira o SPED antes de importar.')}
+ }
+ const m=new Map();for(const a of A){const k=a.nivel+a.msg;if(m.has(k)){const x=m.get(k);if(a.nota&&!x.notas.includes(a.nota))x.notas.push(a.nota)}else m.set(k,{...a,notas:a.nota?[a.nota]:[]})}
+ return[...m.values()].sort((a,b)=>(a.nivel==='erro'?0:1)-(b.nivel==='erro'?0:1));
+}
+const REGRAS_ALT='Layout Fiscal Alterdata (Pack), importado em Lançamentos > Importação e Exportação > SPED Layout Alterdata. Largura fixa; texto em maiúsculas sem acento; números sem ponto ou vírgula, com zeros à esquerda; datas DDMMAA. Registro 001 (nota, uma linha por CFOP+CST): código da empresa (5), espécie, série, número, emissão, entrada/saída, E ou S, CFOP, CST ICMS de 3 dígitos (origem+CST ou CSOSN), CNPJ do participante, chave de acesso de 44 dígitos para modelo 55/65/57, natureza da operação, situação no SPED (00 regular, 02 cancelado), modelo fiscal. 002 valores (contábil, base, alíquota e valor de ICMS, isentas, outras, IPI, ST, frete, seguro, desconto). 003 participante (CNPJ/CPF, nome até 40, endereço, cidade, UF, IE, município IBGE de 7 dígitos). 010 item (NCM de 8 dígitos, descrição até 53, unidade, quantidade, valor, CST de ICMS, IPI, PIS e COFINS, tipo do produto).';
+async function iaConferir(f){
+ if(!sample||f.erro){f.ia=sample?'ok':'sem';return}
+ f.ia='lendo';render();
+ const c=S.clientes.get(f.cnpj);
+ const notas=(f.docs.length?f.docs:f.notas).slice(0,30).map(nt=>nt.itens?{n:nt.num,serie:nt.serie,data:nt.data,tipo:nt.tpNF==='1'?'saida':'entrada',natOp:nt.natOp,fin:nt.fin,ufEmit:f.uf,ufDest:nt.part?.uf,destDoc:nt.part?.doc?'sim':'não',total:nt.valor,itens:nt.itens.slice(0,25).map(i=>({cfop:i.cfop,cst:i.csosn?'CSOSN '+i.csosn:'CST '+i.cst3,ncm:i.ncm,desc:i.desc.slice(0,40),vProd:i.vProd,vBC:i.vBC,pICMS:i.pICMS,vICMS:i.vICMS,vST:i.vST,vIPI:i.vIPI,pis:i.cstPIS+' '+i.pPIS+'%',cofins:i.cstCOF+' '+i.pCOF+'%'}))}
+  :{n:nt.num,serie:nt.serie,data:nt.data,tipo:nt.oper==='1'?'saida':'entrada',mod:nt.mod,total:nt.valor,participante:nt.partInfo?.nome?'no 0150':'faltando',grupos:Object.values(nt.grupos).map(g=>({cfop:g.cfop,cst:g.cst,vl:g.vl,bc:g.bc,aliq:g.aliq,icms:g.icms}))});
+ const ja=conferir(f).map(a=>a.msg);
+ const regras=Object.entries(REG).map(([k,r])=>`${r.n}: ${r.r.join('; ')}`).join('\n')+'\nSetores: '+Object.entries(SET).map(([k,s])=>`${s.n} (Simples ${s.sn}; Presumido ${s.lp})`).join('; ');
+ try{
+  const v=await sample.json(`Você é um conferente fiscal de um escritório de contabilidade brasileiro. Antes de importar no Alterdata, confira este arquivo e aponte o que daria erro na importação ou na escrituração.\n\nRegras do Alterdata:\n${REGRAS_ALT}\n\nRegras tributárias resumidas:\n${regras}\nCFOP 5 = dentro do estado, 6 = fora, 7 = exterior; 1/2/3 = entradas. ST: CFOP x403/x405 com CST 10/30/60/70 ou CSOSN 201/202/203/500. Interestadual: 4%, 7% ou 12%.\n\nCliente: ${JSON.stringify({regime:c?REG[c.regime]?.n:'novo, ainda sem cadastro',setor:c?SET[c.setor]?.n:'',cnae:c?.cnae||f.cnae||'',uf:f.uf,arquivo:f.tipo,periodo:f.periodo})}\nNotas: ${JSON.stringify(notas)}\n\nJá apontado pelas regras automáticas (não repita): ${JSON.stringify(ja)}\n\nAponte só problemas reais que você vê nos dados acima, como natureza da operação incoerente com o CFOP, CFOP que não combina com o setor ou o regime, NCM que não combina com a descrição, finalidade de devolução sem CFOP de devolução, datas fora do período, alíquota estranha para o estado. Não invente nada que não esteja nos dados. Se estiver tudo certo, devolva lista vazia.\nResponda só JSON: {"itens":[{"nivel":"erro|atencao","nota":"número da nota ou vazio","problema":"frase curta em português simples","como_corrigir":"frase curta"}],"resumo":"uma frase"}`,{modelTier:'default'});
+  f.iaAch=(Array.isArray(v?.itens)?v.itens:[]).slice(0,12).map(x=>({nivel:x.nivel==='erro'?'erro':'atencao',notas:x.nota?[String(x.nota)]:[],msg:String(x.problema||''),fix:String(x.como_corrigir||''),de:'ia'})).filter(x=>x.msg);
+  f.iaResumo=String(v?.resumo||'');f.ia='ok';
+ }catch(e){f.ia=e?.code==='not_granted'?'negado':e?.code==='rate_limited'?'limite':'falhou'}
+ render();
+}
+const achados=f=>[...conferir(f),...(f.iaAch||[])];
+const temErro=f=>achados(f).some(a=>a.nivel==='erro');
+
 /* ---------- saída ---------- */
 function gerar(){
- const ok=S.files.filter(f=>!f.erro);if(!ok.length)return;
+ const ok=S.files.filter(f=>!f.erro&&(!temErro(f)||f.forcar));const fora=S.files.filter(f=>!f.erro).length-ok.length;
+ if(!ok.length){toast('Nenhum arquivo pronto: corrija os erros ou use "Incluir mesmo assim".');return}
  const hoje=now.toLocaleDateString('pt-BR');const T=[],X=['<?xml version="1.0" encoding="UTF-8"?>',`<ribecont layout="alterdata-fiscal" gerado="${esc(hoje)}">`];
  const novos=[],avisos=[];let conf=[],seq=0;
  for(const f of ok){
@@ -484,7 +593,7 @@ function gerar(){
  }
  X.push('</ribecont>');
  S.out={txt:T.join('\r\n')+'\r\n',xml:X.join('\n'),conf,avisos};
- lote(novos);render();
+ lote(novos);render();if(fora)toast(`${fora} arquivo${fora>1?'s ficaram':' ficou'} de fora por erro`);
  $('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }
 
@@ -509,15 +618,23 @@ function rPainel(){
  $('nAtt').textContent=att.length||'';
  globe.att=att.length;globe.n=L.length;globe.ids=att.map(c=>c.id);if(globe.sel&&!globe.ids.includes(globe.sel))globe.fechar?.();
 }
+function cardConf(f){
+ const A=achados(f),e=A.filter(a=>a.nivel==='erro').length,t=A.length-e;
+ const st=f.ia==='lendo'?'<div class="wait" style="max-width:320px;margin-top:6px"><i></i><i></i></div><p class="sub" style="font-size:14px">A IA está conferindo com as regras do Alterdata e as tributárias…</p>':f.ia==='negado'?'<p class="sub" style="font-size:13px">A IA não foi liberada nesta página: valeu só a conferência automática.</p>':f.ia==='limite'?'<p class="sub" style="font-size:13px">A IA está com muitos pedidos agora; valeu só a conferência automática. <button class="link" data-ia="'+S.files.indexOf(f)+'" style="min-height:0">Tentar de novo</button></p>':f.ia==='falhou'?'<p class="sub" style="font-size:13px">A IA não respondeu; valeu só a conferência automática. <button class="link" data-ia="'+S.files.indexOf(f)+'" style="min-height:0">Tentar de novo</button></p>':f.iaResumo?`<p class="sub" style="font-size:13px">IA: ${esc(f.iaResumo)}</p>`:'';
+ const head=!A.length?(f.ia==='lendo'?'':'<p style="margin-top:10px;font-size:15px"><b style="font-weight:500">Pronto para o Alterdata.</b> <span class="sub">Nada errado nas regras do layout nem nas tributárias.</span></p>'):`<p style="margin-top:10px;font-size:15px">${e?`<span class="dot" style="display:inline-block;margin-right:8px"></span><span class="mark">${e} ${e>1?'erros':'erro'}</span>`:''}${e&&t?' · ':''}${t?`${t} para conferir`:''}${e?' <span class="sub">· fica de fora do TXT até corrigir</span>':''}</p>`;
+ const li=A.map(a=>`<li style="margin:8px 0"><b style="font-weight:500" class="${a.nivel==='erro'?'warn':''}">${a.nivel==='erro'?'Erro':'Conferir'}</b>${a.notas?.length?` · nota ${esc(a.notas.slice(0,6).join(', '))}${a.notas.length>6?'…':''}`:''}${a.de==='ia'?' · IA':''}<br>${esc(a.msg)}<br><span class="sub" style="font-size:14px">${esc(a.fix)}</span>${a.acao==='cli'?` <button class="link" data-cli="${esc(f.cnpj)}" style="min-height:0">Abrir cliente ›</button>`:''}</li>`).join('');
+ return head+st+(A.length?`<ul style="margin:6px 0 0;padding-left:18px;font-size:15px">${li}</ul>`:'')+(e?`<div class="row"><button class="link" data-forca="${S.files.indexOf(f)}">${f.forcar?'Tirar do TXT de novo':'Incluir mesmo assim ›'}</button></div>`:'');
+}
 function rArquivos(){
  $('files').innerHTML=S.files.map((f,i)=>f.erro?`<div class="mod file"><div><h3>${esc(f.nome)}</h3><p class="warn" style="margin-top:6px">${esc(f.erro)}</p></div><button class="btn sm" data-rm="${i}">Tirar</button></div>`:(()=>{const c=S.clientes.get(f.cnpj);const reg=f.regime==='NORMAL'?(c&&['LP','LR'].includes(c.regime)?c.regime:'LP ou LR'):f.regime;
   return`<div class="mod file"><div><div class="row"><h3>${esc(f.razao||'Sem nome')}</h3>${f.novo?'<span class="tag" style="background:var(--warnbg)">Cliente novo</span>':''}</div>
   <div class="kv"><span>${esc(f.tipo)}</span><span>${esc(fmtCnpj(f.cnpj))}</span><span>Período <b>${esc(f.periodo||'—')}</b></span><span>${f.docs.length||f.ndoc||0} documentos</span><span>${brl(f.total)}</span></div>
   <div class="kv"><span>Regime: <b>${esc(reg||'não achei')}</b></span><span>Setor: <b>${esc(SET[f.setor]?.n||(c?SET[c.setor]?.n+' (do cadastro)':'não achei'))}</b></span></div>
   <p class="sub" style="font-size:14px;margin-top:6px">${esc(f.motivo)} ${esc(f.setorMotivo||'')}</p>
-  ${f.aviso?`<p style="margin-top:8px;font-size:15px"><span class="dot" style="display:inline-block;margin-right:8px"></span><span class="mark">${esc(f.aviso)}</span> <a class="link" href="#painel" style="min-height:0">Conferir ›</a></p>`:''}
+  ${cardConf(f)}
   </div><div class="row" style="justify-content:flex-end"><span class="tag">${esc(c?cat(c):(f.regime==='NORMAL'?'LP':f.regime||'?')+'-'+(f.setor||'?'))}</span><button class="btn sm" data-rm="${i}">Tirar</button></div></div>`})()).join('');
  $('genRow').style.display=S.files.some(f=>!f.erro)?'flex':'none';
+ {const v=S.files.filter(f=>!f.erro),pr=v.filter(f=>!temErro(f)||f.forcar).length;$('gen').textContent=v.length&&pr<v.length?`Gerar TXT com ${pr} de ${v.length} arquivos`:'Gerar TXT e XML'}
  $('out').style.display=S.out?'block':'none';
  if(S.out){$('outPre').textContent=S.out[S.oTab];$('avisos').innerHTML=S.out.avisos.length?`<div class="sug" style="margin-top:12px"><p><b style="font-weight:500">Antes de importar</b></p>${S.out.avisos.map(a=>`<p class="sub" style="font-size:14px">${esc(a)}</p>`).join('')}</div>`:'';$('confWrap').hidden=S.oTab!=='txt';$('confTbl').innerHTML=`<thead><tr><th class="name">Registro</th><th>Campo</th><th>Posição</th><th>Valor</th></tr></thead><tbody>${S.out.conf.flatMap(c=>c.usados.map(([n,de,ate,v])=>`<tr><td class="name">${c.r}</td><td>${esc(n)}</td><td>${de}–${ate}</td><td><code>${esc(v)}</code></td></tr>`)).join('')}</tbody>`;document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===S.oTab))}
 }
@@ -598,7 +715,10 @@ $('dAi').onclick=async()=>{
 };
 
 /* ---------- eventos ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ok],[data-keep],[data-ed],[data-rm],[data-f],[data-s],[data-q],[data-o],#seed');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ok],[data-keep],[data-ed],[data-rm],[data-f],[data-s],[data-q],[data-o],[data-forca],[data-cli],[data-ia],#seed');if(!t)return;
+ if(t.dataset.forca!=null){const f=S.files[+t.dataset.forca];f.forcar=!f.forcar;render();return}
+ if(t.dataset.cli){if(S.clientes.has(t.dataset.cli))abrir(t.dataset.cli);return}
+ if(t.dataset.ia!=null){iaConferir(S.files[+t.dataset.ia]);return}
  if(t.dataset.ok){const c=S.clientes.get(t.dataset.ok),o={...c};salvar({...c,regime:c.sug.regime,setor:c.sug.setor,origem:c.sug.de==='ia'?'ia':'arquivo',sug:null,novo:false});toast(`${c.nome} agora é ${c.sug.regime}-${c.sug.setor}`,()=>salvar(o))}
  else if(t.dataset.keep){const c=S.clientes.get(t.dataset.keep),o={...c};salvar({...c,sug:null,novo:false});toast(`${c.nome} fica em ${cat(c)}`,()=>salvar(o))}
  else if(t.dataset.ed)abrir(t.dataset.ed);
@@ -623,12 +743,13 @@ async function baixar(filename,data){if(!downloads){toast('Baixar não está lib
 $('dl').onclick=()=>{const t=S.oTab;baixar(t==='txt'?`alterdata-fiscal-${MES}.txt`:`ribecont-${MES}.xml`,new Blob([S.out[t]],{type:t==='xml'?'application/xml':'text/plain'}))};
 
 /* exemplos de arquivo */
-$('exXml').onclick=()=>{const x=`<?xml version="1.0" encoding="UTF-8"?><nfeProc><NFe><infNFe Id="NFe35261212345678000113550010000001101000001107" versao="4.00"><ide><natOp>VENDA DE MERCADORIA</natOp><mod>55</mod><serie>1</serie><nNF>110</nNF><dhEmi>${MES}-05T10:00:00-03:00</dhEmi><dhSaiEnt>${MES}-05T10:30:00-03:00</dhSaiEnt><tpNF>1</tpNF><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres></ide><emit><CNPJ>12345678000113</CNPJ><xNome>Café Esquina Ltda</xNome><enderEmit><xMun>São Paulo</xMun><UF>SP</UF></enderEmit><CNAE>5611201</CNAE><CRT>1</CRT></emit><dest><CNPJ>98765432000155</CNPJ><xNome>Padaria Pão Bom Ltda</xNome><enderDest><xLgr>Rua das Flores</xLgr><nro>45</nro><xBairro>Centro</xBairro><cMun>3550308</cMun><xMun>São Paulo</xMun><UF>SP</UF><CEP>01010000</CEP><cPais>1058</cPais></enderDest><indIEDest>1</indIEDest><IE>111222333444</IE></dest><det nItem="1"><prod><cProd>CAF01</cProd><cEAN>SEM GTIN</cEAN><xProd>Café torrado em grãos 1 kg</xProd><NCM>09012100</NCM><CFOP>5102</CFOP><uCom>KG</uCom><qCom>20.0000</qCom><vProd>1000.00</vProd></prod><imposto><ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS><PIS><PISOutr><CST>99</CST><vBC>0</vBC><pPIS>0</pPIS><vPIS>0</vPIS></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST><vBC>0</vBC><pCOFINS>0</pCOFINS><vCOFINS>0</vCOFINS></COFINSOutr></COFINS></imposto></det><det nItem="2"><prod><cProd>ACU05</cProd><cEAN>7891234567895</cEAN><xProd>Açúcar refinado 5 kg</xProd><NCM>17019900</NCM><CFOP>5405</CFOP><uCom>UN</uCom><qCom>10.0000</qCom><vProd>280.00</vProd></prod><imposto><ICMS><ICMSSN500><orig>0</orig><CSOSN>500</CSOSN></ICMSSN500></ICMS><PIS><PISOutr><CST>99</CST></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST></COFINSOutr></COFINS></imposto></det><total><ICMSTot><vBC>0</vBC><vICMS>0</vICMS><vProd>1280.00</vProd><vNF>1280.00</vNF></ICMSTot></total></infNFe></NFe></nfeProc>`;
- receber([new File([x],'exemplo-nfe-cafe-esquina.xml')]);toast('NF-e de exemplo: um cliente novo, o Café Esquina')};
+$('exXml').onclick=()=>{const em=dig(exCnpj(13)),ds=cnpjCom('223334440001'),aamm=MES.slice(2,4)+MES.slice(5),ch=fazChave('35',aamm,em,'55',1,110,10000110);const x=`<?xml version="1.0" encoding="UTF-8"?><nfeProc><NFe><infNFe Id="NFe${ch}" versao="4.00"><ide><natOp>VENDA DE MERCADORIA</natOp><mod>55</mod><serie>1</serie><nNF>110</nNF><dhEmi>${MES}-05T10:00:00-03:00</dhEmi><dhSaiEnt>${MES}-05T10:30:00-03:00</dhSaiEnt><tpNF>1</tpNF><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres></ide><emit><CNPJ>${em}</CNPJ><xNome>Café Esquina Ltda</xNome><enderEmit><xMun>São Paulo</xMun><UF>SP</UF></enderEmit><CNAE>5611201</CNAE><CRT>1</CRT></emit><dest><CNPJ>${ds}</CNPJ><xNome>Mercearia Rio Bonito Ltda</xNome><enderDest><xLgr>Rua do Catete</xLgr><nro>120</nro><xBairro>Catete</xBairro><cMun>3304557</cMun><xMun>Rio de Janeiro</xMun><UF>RJ</UF><CEP>22220000</CEP><cPais>1058</cPais></enderDest><indIEDest>1</indIEDest><IE>111222333444</IE></dest><det nItem="1"><prod><cProd>CAF01</cProd><cEAN>SEM GTIN</cEAN><xProd>Café torrado em grãos 1 kg</xProd><NCM>09012100</NCM><CFOP>5102</CFOP><uCom>KG</uCom><qCom>20.0000</qCom><vProd>1000.00</vProd></prod><imposto><ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS><PIS><PISOutr><CST>99</CST><vBC>0</vBC><pPIS>0</pPIS><vPIS>0</vPIS></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST><vBC>0</vBC><pCOFINS>0</pCOFINS><vCOFINS>0</vCOFINS></COFINSOutr></COFINS></imposto></det><det nItem="2"><prod><cProd>ACU05</cProd><cEAN>7891234567895</cEAN><xProd>Açúcar refinado 5 kg</xProd><NCM>17019900</NCM><CFOP>5405</CFOP><uCom>UN</uCom><qCom>10.0000</qCom><vProd>280.00</vProd></prod><imposto><ICMS><ICMSSN500><orig>0</orig><CSOSN>500</CSOSN></ICMSSN500></ICMS><PIS><PISOutr><CST>99</CST></PISOutr></PIS><COFINS><COFINSOutr><CST>99</CST></COFINSOutr></COFINS></imposto></det><total><ICMSTot><vBC>0</vBC><vICMS>0</vICMS><vProd>1280.00</vProd><vNF>1280.00</vNF></ICMSTot></total></infNFe></NFe></nfeProc>`;
+ receber([new File([x],'exemplo-nfe-cafe-esquina.xml')]);toast('NF-e de exemplo do Café Esquina, com um erro de propósito')};
 $('exSped').onclick=()=>{const p=MES.replace('-','');const ini=`01${p.slice(4)}${p.slice(0,4)}`,fim=`28${p.slice(4)}${p.slice(0,4)}`;
- const s=[`|0000|006|0|||${ini}|${fim}|METALURGICA ACO FINO LTDA|12345678000107|SP|3550308||00|0|`,`|0001|0|`,`|0110|2|1|1||`,
- `|0150|P01|AUTO PECAS RODA LTDA|1058|11222333000144||555666777888|3550308||AV BRASIL|900||JARDIM|`,
- `|C001|0|`,`|C100|1|0|P01|55|00|1|4521|35261212345678000107550010000045211000045210|${ini}|${ini}|18450,00|0|0|0|18450,00|9|0|0|0|18450,00|3321,00|0|0|0|0|0|`,
+ const em=dig(exCnpj(7)),ch=fazChave('35',p.slice(2),em,'55',1,4521,10004521);
+ const s=[`|0000|006|0|||${ini}|${fim}|METALURGICA ACO FINO LTDA|${em}|SP|3550308||00|0|`,`|0001|0|`,`|0110|2|1|1||`,
+ `|0150|P01|AUTO PECAS RODA LTDA|1058|11222333000181||555666777888|3550308||AV BRASIL|900||JARDIM|`,
+ `|C001|0|`,`|C100|1|0|P01|55|00|1|4521|${ch}|${ini}|${ini}|18450,00|0|0|0|18450,00|9|0|0|0|18450,00|3321,00|0|0|0|0|0|`,
  `|C170|1|PECA-01|PECA USINADA|10|UN|18450,00|0|0|000|5101|01|18450,00|18,00|3321,00|`,
  `|C190|000|5101|18,00|18450,00|18450,00|3321,00|0|0|0|0||`,`|M200|0|`,`|9999|10|`].join('\r\n');
  receber([new File([s],'exemplo-efd-contribuicoes-aco-fino.txt')]);toast('SPED de exemplo da Metalúrgica Aço Fino')};
