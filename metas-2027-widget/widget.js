@@ -1,4 +1,5 @@
 // Metas 2027 da Sphera: clientes fechados contra o plano, receita mensal e marcos do ano.
+const DOC = "https://claude.ai/artifact/QmNu9JcoTQgsypWM7dDqzz";   // o documento "Sphera — Agenda e metas 2027"
 const GOAL = 30, PRICE_EMP = 3000, PRICE_PME = 120, MRR_GOAL = 93600;
 const PLAN_EMP = [0, 1, 2, 4, 6, 9, 12, 15, 18, 22, 26, 30];
 const PLAN_PME = [1, 2, 4, 6, 8, 10, 13, 16, 19, 23, 27, 30];
@@ -46,8 +47,8 @@ widget = {
     const plus = (action, label) => main("+1", action, undefined, { icon: "plus", height: 32, padding: 0, maxWidth: "infinity", label });
     const bar = (n, goal, w) => Dots({ data: Array.from({ length: GOAL }, (_, j) => (j < n ? 1 : 0)), columns: 15, gap: 0.3, color: accent, empty: TRACK, today: goal > 0 ? goal - 1 : undefined, width: w, height: Math.ceil((w / 19.2) * 2.3), label: n + " de " + GOAL + ", meta do mês " + goal });
     const col = (name, k, plan, w, add, sub) => { const goal = target(ctx, plan); return VStack({ align: "leading", spacing: 0, width: w, maxHeight: f === "medium" ? "infinity" : undefined },
-      HStack({ spacing: 4, width: w, height: 18 }, second(name), Spacer({ minLength: 4 }), Icon("flag", { font: 17, color: muted, label: "Meta do mês" }), t(goal, 15, "regular", { color: muted, label: "Meta do mês " + goal })),
-      t(s[k] + " de " + GOAL, 28, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.7, height: 34, padding: { top: 2, bottom: 2 } }),
+      Link(DOC, VStack({ align: "leading", spacing: 0, width: w }, HStack({ spacing: 4, width: w, height: 18 }, second(name), Spacer({ minLength: 4 }), Icon("flag", { font: 17, color: muted, label: "Meta do mês" }), t(goal, 15, "regular", { color: muted, label: "Meta do mês " + goal })),
+      t(s[k] + " de " + GOAL, 28, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.7, height: 34, padding: { top: 2, bottom: 2 } }))),
       f === "medium" ? Spacer({ minLength: 0 }) : null,
       bar(s[k], goal, w),
       HStack({ spacing: 8, padding: { top: 8 }, margin: { leading: -4, bottom: f === "medium" ? -4 : 0 } }, minus(k, sub, "Tirar 1 " + name.toLowerCase()), plus(add, "Mais 1 " + name.toLowerCase()))); };
@@ -69,9 +70,9 @@ widget = {
     const i = monthIdx(ctx), from = Math.max(0, Math.min(12, i));
     const items = MARCOS.map((m, j) => ({ m, j })).slice(from);
     const rowH = wide ? Math.floor((H - 72) / 6) : f === "extraLarge" ? 35 : 33;
-    const row = ({ m, j }) => HStack({ spacing: 12, height: rowH, maxWidth: "infinity", frameAlign: "leading" },
+    const row = ({ m, j }) => Link(DOC, HStack({ spacing: 12, height: rowH, maxWidth: "infinity", frameAlign: "leading" },
       t(MES[j], 13, "bold", { color: j === i ? ground : ink, background: j === i ? accent : well, cornerRadius: 8, width: 40, height: 26, textAlign: "center" }),
-      t(m, 13, "regular", { maxWidth: "infinity", frameAlign: "leading" }));
+      t(m, 13, "regular", { maxWidth: "infinity", frameAlign: "leading" })));
     const list = items.length ? List({ id: "marcos", spacing: 0 },
       Header({ height: 32 }, t(items.length === 1 ? "Último marco" : items.length + " marcos pela frente", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })),
       items.map(row))

@@ -1,1 +1,26 @@
-{"skill": "f578aba9.c3b6d703", "harness": "1.1", "name": "Metas 2027", "prompt": "Widget de metas 2027 da Sphera para o iPad: meta de 30 empresas e 30 PMEs, R$ 93,6 mil/mês em dezembro, marcos mensais, próximo encontro de sócios (05/01/2027). Botões para contar clientes fechados.", "look": {"level": 2, "style": "Placar duplo", "idea": "Quantos clientes fechados contra a meta 2027", "hero": "dois placares, empresas e PMEs, cada um de 30 com barra", "archetype": "number", "palette": "preto e pêssego", "type": "rounded, placar 28 bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "f578aba9.900717e6",
+ "harness": "1.1",
+ "name": "Metas 2027",
+ "prompt": "Widget de metas 2027 da Sphera para o iPad: meta de 30 empresas e 30 PMEs, R$ 93,6 mil/mês em dezembro, marcos mensais, próximo encontro de sócios (05/01/2027). Botões para contar clientes fechados. Ao tocar no widget, abrir direto o documento Agenda e metas 2027 para anotar as metas.",
+ "look": {
+  "level": 2,
+  "style": "Placar duplo",
+  "idea": "Quantos clientes fechados contra a meta 2027",
+  "hero": "dois placares, empresas e PMEs, cada um de 30 com barra",
+  "archetype": "number",
+  "palette": "preto e pêssego",
+  "type": "rounded, placar 28 bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
